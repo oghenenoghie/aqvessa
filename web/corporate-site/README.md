@@ -35,6 +35,21 @@ CI (`.github/workflows/corporate-site.yml` at the repository root) runs typechec
 
 Plus `sitemap.xml`, `robots.txt`, schema.org `Organization` data on the home page, icons, an Open Graph card and a 404 page.
 
+## Product and project status
+
+The website keeps product completion separate from testing and production-readiness:
+
+| Product / project | Website status | Meaning |
+| --- | --- | --- |
+| Plutus Cloud | Stage 3 — Completed | Feature-complete for its defined release scope; deployed for testing, with access by request. |
+| Plutus Desktop | Stage 3 — Completed | Feature-complete for its defined release scope; Windows, macOS and Linux installers are published. |
+| Wagebook | Stage 3 — Completed | The Supabase codebase for Plutus; deployed for testing. |
+| Intelligent CBT | Stage 2 — Under development | Remains in development and is not counted among the 20 working projects. |
+
+The three completed Plutus records share the same stage as the Plutus product entry. Stage 4 requires evidence of testing against the specification; stage 5 requires evidence of support in live business operations. A successful deployment or a published installer alone does not imply either stage.
+
+The projects page lists 20 projects with a working deployment or published installer, not 20 projects independently certified as complete. Organisation work remains unnamed and unlinked. The portfolio check date in `src/content/projects.ts` must only be advanced after the deployment status of every listed project has been rechecked.
+
 ## Facts still to supply
 
 `src/content/company.ts` holds `COMPANY_DETAILS`. A value of `null` leaves out every block that depends on it, so no placeholder can render. Fill a value in and the block appears everywhere it is used: `rcNumber`, `registeredOffice` (company record, footer, privacy notice, JSON-LD), `foundedYear` and `sectorsServed` (home figures), `retention` (privacy notice), `kuwaitLineNote` (contact band). `PEOPLE` in the same file fills the "Who runs Aqvessa" section on `/about`. The LinkedIn address is `LINKEDIN_URL` in `src/lib/site.ts`. Durations for the delivery steps are in `src/content/how-we-work.ts`. Project problem, outcome and screenshot lines are optional fields in `src/content/projects.ts`.
