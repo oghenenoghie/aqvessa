@@ -19,7 +19,12 @@ export function MotionEffects() {
     );
 
     sections.forEach((element) => element.setAttribute("data-motion-reveal", ""));
-    cards.forEach((element) => element.setAttribute("data-motion-card", ""));
+    // Cards stagger by their position among siblings, capped so a long grid never feels slow.
+    cards.forEach((element) => {
+      const index = element.parentElement ? Array.from(element.parentElement.children).indexOf(element) : 0;
+      element.style.setProperty("--motion-i", String(Math.min(index, 5)));
+      element.setAttribute("data-motion-card", "");
+    });
     document.documentElement.classList.add("motion-enabled");
 
     if (!("IntersectionObserver" in window)) {
@@ -31,11 +36,14 @@ export function MotionEffects() {
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
-          entry.target.classList.add("motion-visible");
+          const target = entry.target as HTMLElement;
+          target.classList.add("motion-visible");
+          // After the entrance, drop the stagger delay so hover feels instant.
+          window.setTimeout(() => target.classList.add("motion-settled"), 1200);
           observer.unobserve(entry.target);
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -36px 0px" },
+      { threshold: 0.12, rootMargin: "0px 0px -48px 0px" },
     );
 
     [...sections, ...cards].forEach((element) => observer.observe(element));

@@ -10,7 +10,6 @@ export function SiteFooter() {
   const linkClass = "font-medium text-deep-muted no-underline transition-colors duration-150 hover:text-deep-brand";
   return (
     <footer className="deep relative overflow-hidden border-t border-deep-line bg-deep pt-16 pb-8 type-body-sm text-deep-muted">
-      <div aria-hidden="true" className="frontier-glow pointer-events-none absolute -right-48 -top-64 size-[600px]" />
       <div className="wrap relative grid gap-12">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_.9fr]">
           <div className="grid content-start gap-5">

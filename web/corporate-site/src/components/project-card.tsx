@@ -17,10 +17,9 @@ export function ProjectCard({ project }: { project: Project }) {
     <article
       id={project.slug}
       aria-labelledby={`${project.slug}-name`}
-      className="frontier-card group grid h-full scroll-mt-32 content-start overflow-hidden rounded-xl border border-hairline bg-surface transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_18px_55px_rgb(0_0_0_/_0.24)]"
+      className="frontier-card group grid h-full scroll-mt-32 content-start overflow-hidden rounded-xl border border-hairline bg-surface transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-brand"
     >
       <div className="frontier-card-visual relative grid min-h-[148px] content-between overflow-hidden border-b border-hairline p-5">
-        <div aria-hidden="true" className="frontier-card-grid absolute inset-0" />
         <div className="relative flex items-center justify-between gap-3">
           <span className="type-mono-sm text-brand-text">{groupLabel[project.group]}</span>
           <Pill className="whitespace-normal">{project.status}</Pill>

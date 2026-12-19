@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/count-up";
 import { ArrowIcon, ButtonLink } from "@/components/ui/button";
 import { TAGLINE } from "@/content/company";
 import { PRODUCTS } from "@/content/products";
@@ -16,7 +17,7 @@ export function Hero() {
       <div className="wrap grid min-h-[700px] items-center gap-12 py-16 lg:grid-cols-[1.02fr_.98fr] lg:gap-8 lg:py-20">
         <div className="relative z-10 grid content-center gap-8">
           <div className="rise flex items-center gap-3">
-            <span aria-hidden="true" className="hero-status-dot size-2 rounded-full bg-brand shadow-[0_0_18px_var(--brand)]" />
+            <span aria-hidden="true" className="hero-status-dot size-2 rounded-full bg-brand" />
             <p className="type-label text-brand-text">Independent digital innovation company</p>
           </div>
           <div className="grid gap-6">
@@ -34,11 +35,11 @@ export function Hero() {
           </div>
           <div className="rise grid max-w-[540px] grid-cols-2 border-t border-hairline pt-6 [animation-delay:340ms]">
             <div className="grid gap-1 pr-6">
-              <span className="type-display-lg tabular-nums">{String(WORKING_PROJECTS.length).padStart(2, "0")}</span>
+              <span className="type-display-lg tabular-nums"><CountUp value={WORKING_PROJECTS.length} pad={2} /></span>
               <span className="type-body-sm text-ink-muted">projects with a working deployment</span>
             </div>
             <div className="grid gap-1 border-l border-hairline pl-6">
-              <span className="type-display-lg tabular-nums">{String(PRODUCTS.length).padStart(2, "0")}</span>
+              <span className="type-display-lg tabular-nums"><CountUp value={PRODUCTS.length} pad={2} /></span>
               <span className="type-body-sm text-ink-muted">products, each with its stage</span>
             </div>
           </div>
@@ -50,11 +51,10 @@ export function Hero() {
             <div aria-hidden="true" className="frontier-orbit-two" />
             <div aria-hidden="true" className="frontier-orbit" />
             <div className="frontier-orb">
-              <div aria-hidden="true" className="frontier-orb-sweep" />
               <div className="absolute inset-0 grid place-items-center">
                 <div className="grid place-items-center gap-2 text-center">
-                  <span className="type-label text-[10px] tracking-[.12em] text-[#10150b]/70">AQVESSA LIMITED</span>
-                  <span className="font-display text-5xl font-bold tracking-[-.08em] text-[#10150b] sm:text-7xl">A<span className="text-[#314b1c]">.</span></span>
+                  <span className="type-label text-[10px] tracking-[.12em] text-on-brand">AQVESSA LIMITED</span>
+                  <span className="font-display text-5xl font-bold tracking-[-.08em] text-on-brand sm:text-7xl">A<span>.</span></span>
                 </div>
               </div>
             </div>
@@ -80,7 +80,7 @@ export function Hero() {
           </div>
         </div>
       </div>
-      <div className="border-t border-hairline bg-surface/60">
+      <div className="border-t border-hairline bg-surface">
         <div className="wrap flex flex-wrap items-center justify-between gap-3 py-4 type-body-sm text-ink-muted">
           <span>AQvessa Limited <span aria-hidden="true" className="mx-2 text-hairline">/</span> Technology for what comes next</span>
           <a href="/about" className="inline-flex items-center gap-2 font-medium text-ink no-underline hover:text-brand-text">Discover AQVESSA LIMITED <ArrowIcon /></a>

@@ -23,8 +23,7 @@ export function ProjectsBand() {
             const count = WORKING_PROJECTS.filter((p) => p.group === group.id).length;
             return (
               <li key={group.id}>
-                <a href={`/projects#${group.id}`} className="frontier-card group relative grid h-full min-h-[280px] content-between overflow-hidden rounded-xl border border-hairline bg-surface p-6 text-ink no-underline transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_18px_55px_rgb(0_0_0_/_0.24)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:p-7">
-                  <div aria-hidden="true" className="frontier-card-grid absolute inset-0" />
+                <a href={`/projects#${group.id}`} className="frontier-card group relative grid h-full min-h-[280px] content-between overflow-hidden rounded-xl border border-hairline bg-surface p-6 text-ink no-underline transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:p-7">
                   <div className="relative flex items-center justify-between gap-3">
                     <span className="type-label text-brand-text">{group.label}</span>
                     <span className="type-mono-sm text-ink-muted">0{index + 1} / 03</span>
