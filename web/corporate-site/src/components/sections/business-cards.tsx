@@ -3,7 +3,7 @@ import { ArrowIcon } from "@/components/ui/button";
 import { BUSINESS_AREAS, type BusinessArea } from "@/content/business";
 
 const cardClass =
-  "frontier-card group relative grid h-full content-start gap-5 overflow-hidden rounded-xl border border-hairline bg-surface text-ink no-underline transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_18px_55px_rgb(0_0_0_/_0.24)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand";
+  "frontier-card group relative grid h-full content-start gap-5 overflow-hidden rounded-xl border border-hairline bg-surface text-ink no-underline transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand";
 
 function More({ children = "Explore capability" }: { children?: string }) {
   return (

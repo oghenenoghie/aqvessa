@@ -24,7 +24,6 @@ export default function ProductsPage() {
           {PRODUCTS.map((product, index) => (
             <article key={product.slug} id={product.slug} aria-labelledby={`${product.slug}-name`} className="frontier-card grid scroll-mt-32 content-start overflow-hidden rounded-xl border border-hairline bg-surface">
               <header className="frontier-product-visual relative grid min-h-[190px] content-between overflow-hidden border-b border-hairline p-6 sm:p-8">
-                <div aria-hidden="true" className="frontier-card-grid absolute inset-0" />
                 <div className="relative flex items-center justify-between gap-3">
                   <span className="type-mono-sm text-brand-text">PRODUCT / {String(index + 1).padStart(2, "0")}</span>
                   <span className="type-caption text-ink-muted">Verified {formatDate(product.asOf)}</span>

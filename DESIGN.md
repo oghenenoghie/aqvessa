@@ -29,6 +29,7 @@ The site is dark only (`color-scheme: dark`). Reference tokens by name, never by
 |-------|-------|------|
 | ground | `#101318` | Page background |
 | surface | `#191e25` | Cards, panels, fields |
+| surface-raised | `#212832` | Card hover state, floating panels |
 | surface-sunk | `#0b0f14` | Table headers, code blocks, input wells |
 | hairline | `#303943` | 1px dividers and borders (decorative) |
 | ink | `#f3f6f0` | Primary text |
@@ -66,6 +67,7 @@ No light theme is defined. For documents on a light ground, use the single-colou
 
 ### Colour rules
 
+- Solid colours only. Rhythm comes from alternating bands: `ground`, `surface`, `brand-tint`, a full `brand` band (text in `on-brand`) and `deep`.
 - Lime covers a small part of any screen: calls to action, links, active states and the logo's A.
 - Signal colours always appear with a text label or icon. Never rely on colour alone.
 - Never use lime for errors or warnings.
@@ -107,16 +109,18 @@ App-store icons are the one exception and use the large rounded tile supplied wi
 
 ## Elevation
 
-None. Aqvessa uses a 1px `hairline` border on `surface` instead of a shadow. Overlays such as menus and modals add a `hairline` border and sit on `surface`, with a dimmed `ground` behind them.
+None, and no gradients, glows or blurs either. Every fill is a solid token. Aqvessa uses a 1px `hairline` border on `surface` instead of a shadow. Overlays such as menus and modals add a `hairline` border and sit on `surface`, with a dimmed `ground` behind them.
 
 ## Motion
 
-Recommended values. The site defines `--ease-standard` in `globals.css`; durations are not yet tokens.
+Motion uses the `motion` package (`motion/react`) plus CSS transitions. The site defines `--ease-standard` in `globals.css`.
 
 - **duration-fast:** `120ms` for hover and press feedback
-- **duration-base:** `200ms` for fades and small slides
+- **duration-base:** `240ms` for hover state changes, `640ms` for scroll reveals
 - **easing:** `cubic-bezier(0.2, 0.7, 0.2, 1)`
-- No bouncing, looping or parallax. When `prefers-reduced-motion` is set, remove movement and keep only opacity changes.
+- **In use:** hero entrance, scroll reveals with a 90ms stagger, count-up figures, a 3px scroll-progress bar, a lime bar that draws across a card on hover, and a slow ambient orbit in the hero.
+- No bouncing and no parallax. Animate transform and opacity only.
+- When `prefers-reduced-motion` is set, all movement stops and content shows at once.
 
 ## Focus
 

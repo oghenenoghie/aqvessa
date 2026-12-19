@@ -6,7 +6,7 @@ import { LINKS } from "@/lib/site";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-hairline bg-ground/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-hairline bg-ground">
       <a href="#main" className="sr-only rounded-md border border-hairline bg-surface px-4 py-2 text-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
       <div className="wrap relative flex min-h-[84px] items-center gap-6">
         <Logo />

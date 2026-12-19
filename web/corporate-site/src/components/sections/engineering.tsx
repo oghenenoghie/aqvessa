@@ -10,8 +10,7 @@ export function Engineering() {
         </SectionHead>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PRINCIPLES.map((p, i) => (
-            <article key={p.tag} className="frontier-card group relative grid min-h-[230px] content-between gap-8 overflow-hidden rounded-xl border border-hairline bg-surface p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_18px_55px_rgb(0_0_0_/_0.24)] sm:p-6">
-              <div aria-hidden="true" className="frontier-card-grid absolute inset-0" />
+            <article key={p.tag} className="frontier-card group relative grid min-h-[230px] content-between gap-8 overflow-hidden rounded-xl border border-hairline bg-surface p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-brand sm:p-6">
               <div className="relative flex items-center justify-between">
                 <span className="type-mono-sm text-brand-text">{p.tag}</span>
                 <span className="type-mono-sm text-ink-muted">0{i + 1}</span>

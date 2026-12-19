@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /** One primary per view; line for the alternative; line-deep on the dark band. */
 export const buttonVariants = cva(
-  "group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border px-6 py-3 type-body font-medium no-underline transition-colors duration-120 [&_svg]:size-4 [&_svg]:flex-none",
+  "group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border px-6 py-3 type-body font-medium no-underline transition-[color,background-color,border-color,transform] duration-120 active:translate-y-px [&_svg]:size-4 [&_svg]:flex-none",
   {
     variants: {
       variant: {
@@ -44,7 +44,7 @@ export function Button({ className, variant, type = "button", ...props }: Button
 /** Arrow that nudges right on hover of the parent button. */
 export function ArrowIcon() {
   return (
-    <svg aria-hidden="true" className="transition-transform duration-120 group-hover:translate-x-1">
+    <svg aria-hidden="true" className="size-4 flex-none transition-transform duration-120 group-hover:translate-x-1">
       <use href="#i-arrow" />
     </svg>
   );

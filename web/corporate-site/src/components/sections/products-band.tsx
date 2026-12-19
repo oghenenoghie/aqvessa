@@ -7,16 +7,15 @@ import { formatDate } from "@/lib/dates";
 
 export function ProductsBand() {
   return (
-    <section className={sectionClass} aria-labelledby="products-title">
+    <section className={`${sectionClass} band-surface`} aria-labelledby="products-title">
       <div className="wrap">
         <SectionHead eyebrow="Products" id="products-title" title="Products built around real operational needs.">
           We develop our own software products and publish their current development stage, so visitors can distinguish active work from production-ready releases.
         </SectionHead>
         <ul className="grid gap-5 lg:grid-cols-2">
           {PRODUCTS.map((product, index) => (
-            <li key={product.slug} className="frontier-card group relative grid min-h-full overflow-hidden rounded-xl border border-hairline bg-surface transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_18px_55px_rgb(0_0_0_/_0.24)]">
+            <li key={product.slug} className="frontier-card group relative grid min-h-full overflow-hidden rounded-xl border border-hairline bg-surface transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-brand">
               <div className="frontier-product-visual relative flex min-h-[150px] items-end justify-between overflow-hidden border-b border-hairline p-6">
-                <div aria-hidden="true" className="frontier-card-grid absolute inset-0" />
                 <span className="relative type-mono-sm text-brand-text">AQVESSA / PRODUCT {String(index + 1).padStart(2, "0")}</span>
                 <span aria-hidden="true" className="frontier-card-glyph relative font-display text-7xl font-semibold leading-none tracking-[-.09em] text-brand/80">{product.name.charAt(0)}</span>
               </div>
