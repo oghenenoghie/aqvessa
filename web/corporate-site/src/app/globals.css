@@ -144,26 +144,27 @@
   /* Solid-colour surfaces. No gradients, glows, blurs or shadows anywhere. */
   .frontier-panel { background: var(--surface-raised); border: 1px solid var(--hairline); }
 
-  .frontier-orb {
-    position: relative; isolation: isolate; aspect-ratio: 1; width: min(100%, 560px);
-    border-radius: 9999px; background: var(--brand);
+  /* Homepage hero: headline, and the payslip that recalculates. */
+  .hero-title {
+    font-family: var(--font-display); font-size: clamp(2.75rem, 6.2vw, 5.5rem);
+    line-height: 1; font-weight: 600; letter-spacing: -.045em; text-wrap: balance;
   }
-  .frontier-orb::before, .frontier-orb::after {
-    content: ""; position: absolute; border-radius: inherit; background: transparent;
+  .payslip-net {
+    font-family: var(--font-display); font-size: clamp(3rem, 5.6vw, 5rem);
+    line-height: 1; font-weight: 600; letter-spacing: -.045em;
   }
-  .frontier-orb::before { inset: 9%; border: 1px solid var(--on-brand); opacity: .35; }
-  .frontier-orb::after { inset: 24%; background: var(--brand-deep); }
-  .frontier-orbit, .frontier-orbit-two {
-    position: absolute; z-index: 0; pointer-events: none; border-radius: 50%;
-    transform: rotateX(68deg) rotateZ(-28deg);
+  .payslip-range { appearance: none; display: block; width: 100%; height: 44px; background: transparent; cursor: pointer; }
+  .payslip-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--on-brand); }
+  .payslip-range::-moz-range-track { height: 4px; border-radius: 2px; background: var(--on-brand); }
+  .payslip-range::-webkit-slider-thumb {
+    appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%;
+    background: var(--brand); border: 3px solid var(--on-brand);
   }
-  .frontier-orbit { inset: -8%; border: 1px solid var(--brand); opacity: .55; }
-  .frontier-orbit-two { inset: -17%; border: 1px solid var(--hairline); }
-  .frontier-orbit::after, .frontier-orbit-two::after {
-    content: ""; position: absolute; top: -5px; left: 50%; width: 10px; height: 10px;
-    margin-left: -5px; background: var(--brand);
+  .payslip-range::-moz-range-thumb {
+    box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--brand); border: 3px solid var(--on-brand);
   }
-  .frontier-orbit-two::after { background: var(--ink); width: 6px; height: 6px; top: -3px; margin-left: -3px; }
+  .payslip-range:focus-visible { outline-color: var(--on-brand); outline-offset: 0; }
 
   .frontier-tile, .frontier-card {
     position: relative; isolation: isolate; overflow: hidden; background: var(--surface);
@@ -197,31 +198,22 @@
 
   /* Scroll progress: one solid 3px lime bar. */
   .scroll-progress { position: fixed; inset: 0 0 auto 0; z-index: 60; height: 3px; background: var(--brand); transform-origin: left; }
-
-  .hero-status-dot { background: var(--brand); }
 }
 
 @keyframes premium-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes hero-status-pulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.35); } }
-@keyframes hero-orb-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-@keyframes hero-orbit-forward { to { transform: rotateX(68deg) rotateZ(332deg); } }
-@keyframes hero-orbit-reverse { to { transform: rotateX(68deg) rotateZ(-388deg); } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-status-dot { animation: hero-status-pulse 3s ease-in-out infinite; }
-  .frontier-orb { animation: hero-orb-float 9s ease-in-out infinite; }
-  .frontier-orbit { animation: hero-orbit-forward 40s linear infinite; }
-  .frontier-orbit-two { animation: hero-orbit-reverse 60s linear infinite; }
 
-  /* Scroll reveals: set by MotionEffects. --motion-i staggers siblings. */
+  /* Scroll reveals: set by MotionEffects. --motion-i staggers siblings. Movement only: content is
+     never hidden, so a fast scroll, a print or a full-page capture cannot show an empty page. */
   .motion-enabled [data-motion-reveal], .motion-enabled [data-motion-card] {
-    opacity: 0; transform: translateY(24px);
-    transition: opacity 640ms var(--ease-standard), transform 640ms var(--ease-standard),
+    transform: translateY(24px);
+    transition: transform 640ms var(--ease-standard),
       border-color 240ms var(--ease-standard), background-color 240ms var(--ease-standard);
     transition-delay: calc(var(--motion-i, 0) * 90ms);
   }
   .motion-enabled [data-motion-reveal].motion-visible, .motion-enabled [data-motion-card].motion-visible {
-    opacity: 1; transform: translateY(0);
+    transform: translateY(0);
   }
   /* Once revealed, hover must respond immediately. */
   .motion-enabled [data-motion-card].motion-visible:hover { transform: translateY(-4px); transition-delay: 0ms; }
@@ -230,7 +222,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .rise, .hero-status-dot, .frontier-orb, .frontier-orbit, .frontier-orbit-two { animation: none !important; }
+  .rise { animation: none !important; }
   *, *::before, *::after { transition-duration: .01ms !important; }
   .frontier-tile:hover, .frontier-card:hover { transform: none; }
 }

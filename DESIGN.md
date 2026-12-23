@@ -118,7 +118,7 @@ Motion uses the `motion` package (`motion/react`) plus CSS transitions. The site
 - **duration-fast:** `120ms` for hover and press feedback
 - **duration-base:** `240ms` for hover state changes, `640ms` for scroll reveals
 - **easing:** `cubic-bezier(0.2, 0.7, 0.2, 1)`
-- **In use:** hero entrance, scroll reveals with a 90ms stagger, count-up figures, a 3px scroll-progress bar, a lime bar that draws across a card on hover, and a slow ambient orbit in the hero.
+- **In use:** hero entrance, scroll reveals with a 90ms stagger, count-up figures, a 3px scroll-progress bar, and a lime bar that draws across a card on hover.
 - No bouncing and no parallax. Animate transform and opacity only.
 - When `prefers-reduced-motion` is set, all movement stops and content shows at once.
 
