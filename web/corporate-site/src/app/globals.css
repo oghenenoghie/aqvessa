@@ -272,8 +272,7 @@
 .core-label-software { right:6%; bottom:12%; animation-delay:-4s; }
 @keyframes label-float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
 .hero-proof-card { position:absolute; z-index:8; right:1%; bottom:5%; width:min(290px,58%); padding:16px 18px; border:1px solid rgb(183 255 98 / .25); background:rgb(12 18 14 / .88); backdrop-filter:blur(16px); box-shadow:0 20px 60px rgb(0 0 0 / .3); }
-.hero-payslip-card { position:absolute; z-index:7; left:-1%; bottom:1%; width:min(250px,48%); max-height:160px; overflow:hidden; border:1px solid rgb(183 255 98 / .2); background:rgb(16 19 24 / .94); transform:scale(.82); transform-origin:bottom left; }
-.hero-payslip-card > * { max-height:160px; overflow:hidden; }
+.hero-payslip-card { position:absolute; z-index:7; left:-1%; bottom:1%; width:min(290px,52%); border:1px solid rgb(183 255 98 / .2); background:rgb(16 19 24 / .94); transform:scale(.78); transform-origin:bottom left; box-shadow:0 18px 50px rgb(0 0 0 / .35); }
 .image-card { position:relative; display:block; isolation:isolate; overflow:hidden; min-height:100%; color:#f3f6f0; text-decoration:none; background:#101810; border:1px solid rgb(183 255 98 / .13); transition:border-color 350ms var(--ease-standard),transform 500ms var(--ease-standard),box-shadow 500ms var(--ease-standard); }
 .image-card:hover { transform:translateY(-7px); border-color:rgb(183 255 98 / .72); box-shadow:0 28px 70px rgb(0 0 0 / .28); }
 .image-card-photo { position:absolute; inset:0; z-index:-2; background-size:cover; background-position:center; transform:scale(1.01); transition:transform 900ms cubic-bezier(.2,.7,.2,1),filter 700ms; filter:saturate(.72) brightness(.65); }
@@ -323,7 +322,7 @@
   .frontier-hero { min-height:auto; }
   .frontier-core-stage { width:min(115%,560px); margin-inline:-7.5%; }
   .hero-proof-card { right:0; bottom:0; width:58%; }
-  .hero-payslip-card { left:0; bottom:0; width:46%; transform:scale(.72); }
+  .hero-payslip-card { left:0; bottom:0; width:52%; transform:scale(.7); }
   .core-label { font-size:8px; padding:7px 8px; }
   .capability-feature-card { min-height:480px; }
   .capability-feature-content { min-height:410px; }
