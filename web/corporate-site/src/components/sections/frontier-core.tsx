@@ -12,7 +12,7 @@ const particles = Array.from({ length: 64 }, (_, index) => {
 
 export function FrontierCore() {
   return (
-    <div className="frontier-core-stage" aria-label="AQVESSA Intelligence Core: a luminous green digital sphere surrounded by orbiting particles and orbital rings">
+    <div className="frontier-core-stage" aria-label="Aqvessa intelligence core: a luminous green digital sphere surrounded by orbiting particles and orbital rings">
       <div className="core-coordinate core-coordinate-top"><span>CORE / 001</span><span>ACTIVE SYSTEMS</span></div>
       <div className="core-particle-field" aria-hidden="true">
         {particles.map((particle, index) => (
@@ -28,7 +28,7 @@ export function FrontierCore() {
       <div className="core-orbit core-orbit-three" aria-hidden="true" />
       <div className="core-energy-halo" aria-hidden="true" />
       <svg className="core-object" viewBox="0 0 500 440" role="img" aria-labelledby="core-title">
-        <title id="core-title">The AQVESSA Intelligence Core</title>
+        <title id="core-title">The Aqvessa intelligence core</title>
         <defs>
           <radialGradient id="core-glass" cx="34%" cy="25%" r="76%">
             <stop offset="0" stopColor="#f1ffd5" stopOpacity=".96" />
