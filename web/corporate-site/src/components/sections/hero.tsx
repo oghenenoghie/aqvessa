@@ -32,7 +32,7 @@ export function Hero() {
             <span className="type-label text-brand-text">Built for real operations</span>
             <div className="mt-2 flex items-end justify-between gap-4">
               <div><strong className="block font-display text-2xl tracking-tight">Plutus</strong><span className="type-caption text-ink-muted">HR · Payroll · Business</span></div>
-              <a href="/products#plutus" className="type-body-sm font-semibold text-brand-text underline underline-offset-4">Explore product ↗</a>
+              <a href="/products#plutus" className="type-body-sm font-semibold text-brand-text underline underline-offset-4">Explore product →</a>
             </div>
           </div>
           <div className="hero-payslip-card"><HeroPayslip /></div>
