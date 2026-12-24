@@ -16,7 +16,7 @@ export const ENGAGEMENT_MODELS: readonly { name: string; text: string; fits: str
   },
   {
     name: "Product licensing",
-    text: "You license a product we own, such as Plutus once it is released, and we support it under the licence terms. Each product page shows its stage, so you can see what is available.",
+    text: "You license a product we own, such as Plutus, which is completed, and we support it under the licence terms. Each product page shows its stage, so you can see what is available.",
     fits: "A product we have already built, used as it is or with configuration.",
   },
 ];
