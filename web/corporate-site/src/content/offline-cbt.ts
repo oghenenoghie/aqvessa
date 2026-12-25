@@ -11,14 +11,14 @@ export const OFFLINE_CBT = {
   /** ISO date the facts below were last checked against the product's repository. */
   asOf: "2026-12-25",
   /** Shown at the top of both apps. */
-  version: "0.4.0",
+  version: "0.4.1",
   apps: [
     {
       name: "Teacher app",
       download: {
         href: "/products/offline-cbt/Offline-CBT-Teacher-Setup.exe",
         size: "5.8 MB",
-        sha256: "0bd5f6a3459ab232109ca667fc4a131f740ca536e03ac9a50ae821ecfaa7e978",
+        sha256: "084631cf6081f645bd80c0cd73c0039c97809facd91ab0466ab67db532c610dc",
       },
       text: "For the teacher's or school's computer.",
       points: [
@@ -36,7 +36,7 @@ export const OFFLINE_CBT = {
       download: {
         href: "/products/offline-cbt/Offline-CBT-Student-Setup.exe",
         size: "5.0 MB",
-        sha256: "14cb97cab86f758b78407f9a9266178ffb6cb1906ce7ba981f784ad91d87b0ea",
+        sha256: "a11f103bb1f97c39f61c40113e4b5f4dee4e038a92c593fa097fe7548831114c",
       },
       text: "For the computers candidates sit at.",
       points: [
