@@ -14,9 +14,9 @@ export const OFFLINE_CBT = {
     {
       name: "Teacher app",
       download: {
-        href: "/products/offline-cbt/Offline-CBT-Teacher-Setup.zip",
-        size: "5.0 MB",
-        sha256: "e1e1627cda45f0dd5f0befd27520f67c0474d2465aedf5ec717f085c38944610",
+        href: "/products/offline-cbt/Offline-CBT-Teacher-Setup.exe",
+        size: "5.1 MB",
+        sha256: "30e776168d546fcaef699c4cb8afe5a9ba8f13f1329d558cbc10d08c1c43bece",
       },
       text: "For the teacher's or school's computer.",
       points: [
@@ -30,9 +30,9 @@ export const OFFLINE_CBT = {
     {
       name: "Student app",
       download: {
-        href: "/products/offline-cbt/Offline-CBT-Student-Setup.zip",
-        size: "4.9 MB",
-        sha256: "26be261fc7e862705c7f1c7ef4a8db199c4e60c22f5236b1e77fbb6160fb68e6",
+        href: "/products/offline-cbt/Offline-CBT-Student-Setup.exe",
+        size: "5.0 MB",
+        sha256: "c204c1ffa756e3eeb510e36c06c8b179c6891e6a8007415fa814d5925df5ad35",
       },
       text: "For the computers candidates sit at.",
       points: [
@@ -64,8 +64,8 @@ export const OFFLINE_CBT = {
   ],
   installNotes: [
     "Use a 64-bit Windows 10 or 11 computer, and stay online while installing",
-    "Right-click the zip file, choose Extract All, then run the setup file inside",
-    "The installers are not code-signed, so Windows may show a warning. Compare the checksum before you choose to run one",
+    "Open the downloaded setup file and follow the steps",
+    "The installers are not code-signed, so your browser or Windows may show a warning. Compare the checksum before you choose to run one",
     "Use made-up names and questions. Do not use this version for a real exam",
   ],
   facts: [

@@ -8,12 +8,12 @@ export function OfflineCbtDownloads() {
       {OFFLINE_CBT.apps.map((app) => (
         <article key={app.name} className="grid content-start gap-4 rounded-lg border border-hairline bg-surface p-6 sm:p-8">
           <h3 className="type-heading-md">{app.name}</h3>
-          <p className="type-body-sm text-ink-muted">Windows, 64-bit. Zip file, {app.download.size}.</p>
+          <p className="type-body-sm text-ink-muted">Windows, 64-bit. Setup file, {app.download.size}.</p>
           <ButtonLink variant="line" href={app.download.href} download className="justify-self-start">
             Download {app.name}
           </ButtonLink>
           <div className="grid gap-1 border-t border-hairline pt-4">
-            <p className="type-caption text-ink-muted">SHA-256 checksum of the zip file</p>
+            <p className="type-caption text-ink-muted">SHA-256 checksum of the setup file</p>
             <p className="break-all type-mono-sm text-ink">{app.download.sha256}</p>
           </div>
         </article>
