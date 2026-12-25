@@ -1,7 +1,7 @@
 /**
  * Offline CBT product page. Every statement here matches the product's own repository.
  * The downloads are a test version. Keep the test notice, and do not raise the stage, until
- * docs/RELEASE_CHECKLIST.md in that repository is complete. When a file changes, update its size and checksum.
+ * docs/RELEASE_CHECKLIST.md in that repository is complete. When a file changes, update the version, its size and its checksum.
  */
 import type { Fact } from "@/content/company";
 import type { StageNumber } from "@/content/products";
@@ -10,13 +10,15 @@ export const OFFLINE_CBT = {
   stage: 2 satisfies StageNumber as StageNumber,
   /** ISO date the facts below were last checked against the product's repository. */
   asOf: "2026-12-25",
+  /** Shown at the top of both apps. */
+  version: "0.2.0",
   apps: [
     {
       name: "Teacher app",
       download: {
         href: "/products/offline-cbt/Offline-CBT-Teacher-Setup.exe",
         size: "5.7 MB",
-        sha256: "c464a026415c137dc0d0614bca92f25ca85e0d71a99e2a58fddde22fea318ad5",
+        sha256: "b7dddb7af26152d106c90400df5e0f53982473f08b8cd1ee250ec183a1e56c5a",
       },
       text: "For the teacher's or school's computer.",
       points: [
@@ -33,7 +35,7 @@ export const OFFLINE_CBT = {
       download: {
         href: "/products/offline-cbt/Offline-CBT-Student-Setup.exe",
         size: "5.0 MB",
-        sha256: "3f3c0412334978c9610032be48aae53f53a63065c5db61da2e76317a5b7d3dad",
+        sha256: "449bd42ae056a23a89018a3af9dbdd02dae7590de21a358ca554643518c0355e",
       },
       text: "For the computers candidates sit at.",
       points: [
