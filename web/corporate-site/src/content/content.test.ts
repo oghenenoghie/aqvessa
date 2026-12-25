@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -127,6 +128,11 @@ describe("products", () => {
   it("Offline CBT stays under development until its Windows release checks are done", () => {
     expect(offlineCbt.OFFLINE_CBT.stage).toBe(2);
     expect(() => formatDate(offlineCbt.OFFLINE_CBT.asOf)).not.toThrow();
+  });
+
+  it.each(offlineCbt.OFFLINE_CBT.apps)("$name: the download exists and matches its published checksum", ({ download }) => {
+    const file = readFileSync(join(process.cwd(), "public", download.href));
+    expect(createHash("sha256").update(file).digest("hex")).toBe(download.sha256);
   });
 
   it("stages are numbered one to five in order", () => {
