@@ -21,7 +21,7 @@ export const metadata: Metadata = pageMetadata(page, "/products/offline-cbt");
 
 const SCREENS = [
   { image: studentExam, alt: "Student app showing a diagram question about the water cycle, with numbered points to label.", caption: "Student app: a diagram question during an exam." },
-  { image: teacherReview, alt: "Teacher app showing imported responses and an essay answer with a field for its mark.", caption: "Teacher app: marking a candidate's answers." },
+  { image: teacherReview, alt: "Teacher app showing two imported results, with each answer beside the correct one and a field for marking a short answer.", caption: "Teacher app: marking a candidate's answers." },
 ] as const;
 
 export default function OfflineCbtPage() {
