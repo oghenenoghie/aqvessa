@@ -27,6 +27,12 @@ export const PAGES = {
     lead: "We build proprietary software. Every product on this page carries one of five stages, and we do not describe a product as further along than the evidence shows.",
     description: "Aqvessa's software products, each shown with its current stage on a five-step ladder from proposed to production-ready.",
   },
+  offlineCbt: {
+    label: "Offline CBT",
+    title: "Exams without the internet",
+    lead: "Offline CBT is a pair of Windows apps for schools. Teachers set and mark exams in one, students sit them in the other, and files move between them by USB drive.",
+    description: "Offline CBT: Windows apps for setting, sitting and marking school exams without an internet connection. Under development.",
+  },
   projects: {
     label: "Projects",
     title: "What we have built",

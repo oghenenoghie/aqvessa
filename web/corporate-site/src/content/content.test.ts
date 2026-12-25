@@ -6,11 +6,12 @@ import * as company from "@/content/company";
 import * as engineering from "@/content/engineering";
 import * as enquiries from "@/content/enquiries";
 import * as howWeWork from "@/content/how-we-work";
+import * as offlineCbt from "@/content/offline-cbt";
 import * as pages from "@/content/pages";
 import * as products from "@/content/products";
 import * as projects from "@/content/projects";
 import { formatDate } from "@/lib/dates";
-import { CONTACT, NAV, ROUTES, telHref, whatsappHref } from "@/lib/site";
+import { CONTACT, NAV, PRODUCT_NAV, ROUTES, telHref, whatsappHref } from "@/lib/site";
 
 /** Every string in the content modules, with the path it was found at. */
 function strings(value: unknown, path: string, out: { path: string; text: string }[] = []) {
@@ -42,6 +43,7 @@ const copy = [
   ...strings(company, "company"),
   ...strings(business, "business"),
   ...strings(products, "products"),
+  ...strings(offlineCbt, "offlineCbt"),
   ...strings(projects, "projects"),
   ...strings(engineering, "engineering"),
   ...strings(enquiries, "enquiries"),
@@ -122,6 +124,11 @@ describe("products", () => {
     expect(products.PRODUCTS.find((p) => p.slug === "intelligent-cbt")?.stage).toBe(2);
   });
 
+  it("Offline CBT stays under development until its Windows release checks are done", () => {
+    expect(offlineCbt.OFFLINE_CBT.stage).toBe(2);
+    expect(() => formatDate(offlineCbt.OFFLINE_CBT.asOf)).not.toThrow();
+  });
+
   it("stages are numbered one to five in order", () => {
     expect(products.STAGES.map((s) => s.stage)).toEqual([1, 2, 3, 4, 5]);
   });
@@ -134,7 +141,7 @@ describe("pages", () => {
 
   it("every navigation entry has a route and a page", () => {
     const routes = ROUTES.map((route) => route.href);
-    for (const item of NAV) {
+    for (const item of [...NAV, ...PRODUCT_NAV]) {
       expect(routes).toContain(item.href);
       const file = join(process.cwd(), "src/app", item.href, "page.tsx");
       expect(statSync(file).isFile()).toBe(true);

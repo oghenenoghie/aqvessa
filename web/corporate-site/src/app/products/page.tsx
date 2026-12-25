@@ -3,6 +3,7 @@ import { PageIntro } from "@/components/page-intro";
 import { SectionHead, sectionClass } from "@/components/section-head";
 import { StageMeter } from "@/components/stage-meter";
 import { ArrowIcon, ButtonLink } from "@/components/ui/button";
+import { OFFLINE_CBT } from "@/content/offline-cbt";
 import { PAGES } from "@/content/pages";
 import { PRODUCTS, STAGES } from "@/content/products";
 import { formatDate } from "@/lib/dates";
@@ -66,6 +67,21 @@ export default function ProductsPage() {
               ) : null}
             </article>
           ))}
+        </div>
+        <div className="wrap mt-6">
+          <article aria-labelledby="offline-cbt-name" className="grid gap-6 rounded-lg border border-hairline bg-surface p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+            <div className="grid gap-3 lg:col-span-7">
+              <h2 id="offline-cbt-name" className="type-heading-lg">Offline CBT</h2>
+              <p className="type-body text-ink-muted">{PAGES.offlineCbt.lead}</p>
+              <p className="type-body-sm text-ink-muted">A separate product from Intelligent CBT.</p>
+            </div>
+            <div className="grid gap-6 lg:col-span-4 lg:col-start-9">
+              <StageMeter stage={OFFLINE_CBT.stage} />
+              <ButtonLink variant="line" href="/products/offline-cbt">
+                About Offline CBT <ArrowIcon />
+              </ButtonLink>
+            </div>
+          </article>
         </div>
       </section>
 

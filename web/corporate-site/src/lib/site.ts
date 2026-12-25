@@ -82,4 +82,7 @@ export const LEGAL_NAV: readonly NavItem[] = [
   { href: "/legal/terms", label: "Terms of use" },
 ];
 
-export const ROUTES: readonly NavItem[] = [{ href: "/", label: "Home" }, ...NAV, ...LEGAL_NAV];
+/** Product pages that are not in the header. */
+export const PRODUCT_NAV: readonly NavItem[] = [{ href: "/products/offline-cbt", label: "Offline CBT" }];
+
+export const ROUTES: readonly NavItem[] = [{ href: "/", label: "Home" }, ...NAV, ...PRODUCT_NAV, ...LEGAL_NAV];
