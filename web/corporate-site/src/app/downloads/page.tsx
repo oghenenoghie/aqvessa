@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OfflineCbtDownloads } from "@/components/offline-cbt-downloads";
 import { PageIntro } from "@/components/page-intro";
 import { SectionHead, sectionClass } from "@/components/section-head";
 import { ArrowIcon, ButtonLink } from "@/components/ui/button";
@@ -17,19 +18,35 @@ export default function DownloadsPage() {
         {page.lead}
       </PageIntro>
 
+      <section aria-labelledby="offline-cbt-title" className={sectionClass}>
+        <div className="wrap">
+          <SectionHead id="offline-cbt-title" eyebrow="For schools" title="Offline CBT, test version.">
+            Two Windows apps for running exams without the internet. This version is for trying out only and is not ready for real exams.
+          </SectionHead>
+          <OfflineCbtDownloads />
+          <p className="mt-6 type-body-sm text-ink-muted">
+            Read the{" "}
+            <a href="/products/offline-cbt#download" className="link">
+              installation notes
+            </a>{" "}
+            before you run an installer.
+          </p>
+        </div>
+      </section>
+
       <section aria-labelledby="trust-root-title" className={sectionClass}>
         <div className="wrap grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <p className="type-label text-brand-text">Windows · x64 · CBT security tooling</p>
-            <h2 id="trust-root-title" className="type-heading-lg mt-3">Offline key generation. Local custody.</h2>
+            <p className="type-label text-brand-text">For CBT administrators only · Windows · x64</p>
+            <h2 id="trust-root-title" className="type-heading-lg mt-3">CBT offline trust-root utility</h2>
             <p className="type-body-lg mt-4 text-ink-muted">
-              The utility creates an encrypted Ed25519 root private key and a matching public-key
+              This is not an exam app. The utility creates an encrypted Ed25519 root private key and a matching public-key
               export on your own workstation. It does not connect to the CBT backend and does not
               upload key material.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <ButtonLink href={`${release}/CBT-Offline-Trust-Root-Setup.exe`} target="_blank" rel="noopener noreferrer">
-                Download Windows utility <ArrowIcon />
+              <ButtonLink variant="line" href={`${release}/CBT-Offline-Trust-Root-Setup.exe`} target="_blank" rel="noopener noreferrer">
+                Download trust-root utility <ArrowIcon />
               </ButtonLink>
               <ButtonLink variant="line" href={`${release}/SHA256SUMS.txt`} target="_blank" rel="noopener noreferrer">
                 SHA-256 checksum

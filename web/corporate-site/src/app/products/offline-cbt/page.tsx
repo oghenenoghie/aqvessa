@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { FactList } from "@/components/fact-list";
+import { OfflineCbtDownloads } from "@/components/offline-cbt-downloads";
 import { PageIntro } from "@/components/page-intro";
 import { SectionHead, sectionClass } from "@/components/section-head";
 import { StageMeter } from "@/components/stage-meter";
@@ -109,21 +110,7 @@ export default function OfflineCbtPage() {
           <SectionHead eyebrow="Test version" id="download-title" title="Try it on Windows.">
             This version is for trying out only. We have not finished testing it on Windows computers, so it is not ready for real exams.
           </SectionHead>
-          <div className="grid gap-6 lg:grid-cols-2">
-            {OFFLINE_CBT.apps.map((app) => (
-              <article key={app.name} className="grid content-start gap-4 rounded-lg border border-hairline bg-surface p-6 sm:p-8">
-                <h3 className="type-heading-md">{app.name}</h3>
-                <p className="type-body-sm text-ink-muted">Windows, 64-bit. Zip file, {app.download.size}.</p>
-                <ButtonLink variant="line" href={app.download.href} download className="justify-self-start">
-                  Download {app.name}
-                </ButtonLink>
-                <div className="grid gap-1 border-t border-hairline pt-4">
-                  <p className="type-caption text-ink-muted">SHA-256 checksum of the zip file</p>
-                  <p className="break-all type-mono-sm text-ink">{app.download.sha256}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <OfflineCbtDownloads />
           <h3 className="mt-12 type-heading-md">Before you install</h3>
           <ul className="brand-list mt-4">
             {OFFLINE_CBT.installNotes.map((note) => (

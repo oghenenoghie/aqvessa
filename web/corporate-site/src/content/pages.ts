@@ -53,9 +53,9 @@ export const PAGES = {
   },
   downloads: {
     label: "Downloads",
-    title: "CBT offline trust-root utility",
-    lead: "A Windows utility for authorised CBT administrators to generate the platform’s offline signing trust root on a dedicated local workstation.",
-    description: "Download the CBT offline trust-root setup utility for Windows and review its checksum and security instructions.",
+    title: "Windows downloads",
+    lead: "The Offline CBT apps for schools, and a separate security utility for authorised CBT administrators.",
+    description: "Download the Offline CBT test version for teachers and students, or the CBT trust-root utility for administrators, with checksums.",
   },
   contact: {
     label: "Contact",
