@@ -1,7 +1,7 @@
 /**
  * Offline CBT product page. Every statement here matches the product's own repository.
- * There is no download link: the apps have not been tested on a school's Windows computers yet.
- * Add one, and raise the stage, only when docs/RELEASE_CHECKLIST.md in that repository is complete.
+ * The downloads are a test version. Keep the test notice, and do not raise the stage, until
+ * docs/RELEASE_CHECKLIST.md in that repository is complete. When a file changes, update its size and checksum.
  */
 import type { Fact } from "@/content/company";
 import type { StageNumber } from "@/content/products";
@@ -13,6 +13,11 @@ export const OFFLINE_CBT = {
   apps: [
     {
       name: "Teacher app",
+      download: {
+        href: "/products/offline-cbt/Offline-CBT-Teacher-Setup.zip",
+        size: "5.0 MB",
+        sha256: "e1e1627cda45f0dd5f0befd27520f67c0474d2465aedf5ec717f085c38944610",
+      },
       text: "For the teacher's or school's computer.",
       points: [
         "Set up classes from Nursery to Senior Secondary, with subjects and academic sessions",
@@ -24,6 +29,11 @@ export const OFFLINE_CBT = {
     },
     {
       name: "Student app",
+      download: {
+        href: "/products/offline-cbt/Offline-CBT-Student-Setup.zip",
+        size: "4.9 MB",
+        sha256: "26be261fc7e862705c7f1c7ef4a8db199c4e60c22f5236b1e77fbb6160fb68e6",
+      },
       text: "For the computers candidates sit at.",
       points: [
         "Open the exam file and answer at the candidate's own pace, against a timer",
@@ -52,12 +62,18 @@ export const OFFLINE_CBT = {
     "Matching",
     "Ordering",
   ],
+  installNotes: [
+    "Use a 64-bit Windows 10 or 11 computer, and stay online while installing",
+    "Right-click the zip file, choose Extract All, then run the setup file inside",
+    "The installers are not code-signed, so Windows may show a warning. Compare the checksum before you choose to run one",
+    "Use made-up names and questions. Do not use this version for a real exam",
+  ],
   facts: [
     { term: "Computers", value: "Windows 10 or 11, 64-bit" },
     { term: "Internet", value: "Not needed to run an exam. It may be needed once, during installation" },
     { term: "Where data is kept", value: "On the school's own computers, with backup and restore in both apps" },
     { term: "Moving files", value: "By USB drive. There is no live view of candidates during an exam" },
     { term: "File protection", value: "Files are checked for damage when opened. They are not encrypted, so USB drives must be kept safe" },
-    { term: "Availability", value: "Not yet available to download. Testing on Windows computers comes first" },
+    { term: "Availability", value: "Test version only. Not yet ready for real exams" },
   ] satisfies readonly Fact[],
 } as const;
