@@ -15,13 +15,14 @@ export const OFFLINE_CBT = {
       name: "Teacher app",
       download: {
         href: "/products/offline-cbt/Offline-CBT-Teacher-Setup.exe",
-        size: "5.1 MB",
-        sha256: "30e776168d546fcaef699c4cb8afe5a9ba8f13f1329d558cbc10d08c1c43bece",
+        size: "5.7 MB",
+        sha256: "c464a026415c137dc0d0614bca92f25ca85e0d71a99e2a58fddde22fea318ad5",
       },
       text: "For the teacher's or school's computer.",
       points: [
         "Set up classes from Nursery to Senior Secondary, with subjects and academic sessions",
         "Write questions with images and labelled diagrams",
+        "Import questions from Word or Excel, and check them before saving",
         "Give each candidate an exam file",
         "Mark essays and short answers, and review marks given automatically",
         "Approve and publish results, then print reports or export them for Excel",
@@ -32,7 +33,7 @@ export const OFFLINE_CBT = {
       download: {
         href: "/products/offline-cbt/Offline-CBT-Student-Setup.exe",
         size: "5.0 MB",
-        sha256: "c204c1ffa756e3eeb510e36c06c8b179c6891e6a8007415fa814d5925df5ad35",
+        sha256: "3f3c0412334978c9610032be48aae53f53a63065c5db61da2e76317a5b7d3dad",
       },
       text: "For the computers candidates sit at.",
       points: [
