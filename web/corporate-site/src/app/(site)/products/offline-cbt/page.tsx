@@ -24,6 +24,8 @@ const SCREENS = [
   { image: teacherReview, alt: "Teacher app showing two imported results, with each answer beside the correct one and a field for marking a short answer.", caption: "Teacher app: marking a candidate's answers." },
 ] as const;
 
+export const revalidate = 86400;
+
 export default function OfflineCbtPage() {
   return (
     <main id="main" tabIndex={-1} className="focus:outline-none">

@@ -1,4 +1,4 @@
-import { ButtonLink } from "@/components/ui/button";
+import { InstallerLink } from "@/components/installer-link";
 import { OFFLINE_CBT } from "@/content/offline-cbt";
 
 /** Teacher and Student test installers, each with its size and checksum. */
@@ -9,9 +9,9 @@ export function OfflineCbtDownloads() {
         <article key={app.name} className="grid content-start gap-4 rounded-lg border border-hairline bg-surface p-6 sm:p-8">
           <h3 className="type-heading-md">{app.name}</h3>
           <p className="type-body-sm text-ink-muted">Version {OFFLINE_CBT.version}. Windows, 64-bit. Setup file, {app.download.size}.</p>
-          <ButtonLink variant="line" href={`/download/${app.download.slug}`} className="justify-self-start">
+          <InstallerLink slug={app.download.slug}>
             Download {app.name}
-          </ButtonLink>
+          </InstallerLink>
           <div className="grid gap-1 border-t border-hairline pt-4">
             <p className="type-caption text-ink-muted">SHA-256 checksum of the setup file</p>
             <p className="break-all type-mono-sm text-ink">{app.download.sha256}</p>

@@ -65,6 +65,11 @@ create table if not exists downloads (
   count int not null default 0,
   primary key (file, version, day)
 );
+create table if not exists download_settings (
+  file text primary key,
+  enabled boolean not null,
+  changed_at timestamptz not null default now()
+);
 create table if not exists usage_daily (
   software_id bigint not null references software(id) on delete cascade,
   day date not null,

@@ -19,6 +19,7 @@ export async function applySchema() {
 }
 
 export async function schemaReady(): Promise<boolean> {
-  const [row] = await db()`select to_regclass('admins') is not null and to_regclass('usage_daily') is not null as ready`;
+  const [row] = await db()`select to_regclass('admins') is not null and to_regclass('usage_daily') is not null
+    and to_regclass('download_settings') is not null as ready`;
   return row.ready;
 }
