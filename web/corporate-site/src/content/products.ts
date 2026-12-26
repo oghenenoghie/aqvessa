@@ -58,28 +58,37 @@ export const PRODUCTS: readonly Product[] = [
   },
   {
     slug: "intelligent-cbt",
-    name: "Intelligent CBT",
+    name: "Intelligent CBT Lab",
     summary:
-      "A computer-based testing platform for schools. AI drafts exam questions only from a school's own approved learning materials, and teachers approve every question before it is used in an exam.",
+      "A Windows desktop computer-based testing application for schools. Teachers prepare and manage exams, candidates sit them offline in school computer labs, and staff review and export results.",
     stage: 2,
-    asOf: "2026-11-15",
+    asOf: "2026-12-26",
     areas: [
-      "AI question drafts with citations",
-      "Question bank and exam builder",
-      "Online exams and marking",
-      "Offline exams in computer labs",
-      "Results and item analysis",
-      "Learning materials and OCR",
-      "School accounts, classes and subjects",
+      "Teacher and school exam management",
+      "Question banks and exam creation",
+      "Candidate exam sessions",
+      "Offline exam delivery in computer labs",
+      "Local answer journaling and recovery",
+      "Kiosk mode for supervised exams",
+      "Result review and export",
+      "USB-based exam and result transfer",
     ],
     status: [
       {
-        term: "Web app",
-        value: "In development. The exam workflow runs in the browser, from learning materials and AI drafts to released results. Not yet publicly available",
+        term: "Desktop app",
+        value: "A single Windows desktop application built with Electron, TypeScript and React. A Windows installer has been packaged successfully in CI; hands-on Windows installation and exam acceptance testing are still required.",
       },
-      { term: "Desktop app", value: "For exams in school computer labs without the internet. In development" },
+      {
+        term: "Availability",
+        value: "Test build only. Not approved for live examinations. A stable public download will be added after Windows acceptance testing and release approval.",
+      },
+      {
+        term: "Offline operation",
+        value: "Designed for school computer labs without a continuous internet connection. Exam packages and result transfers can use removable storage.",
+      },
     ],
-    url: null,
+    url: "https://github.com/oghenenoghie/cbt",
+    urlLabel: "View the development repository",
   },
 ];
 
