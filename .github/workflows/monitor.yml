@@ -7,7 +7,9 @@ on:
     - cron: "7,37 * * * *"
   workflow_dispatch:
 
-permissions: {}
+# Lets GitHub sign a short-lived token for this run. The website checks the signature, so no key is stored.
+permissions:
+  id-token: write
 
 concurrency:
   group: monitor
@@ -19,14 +21,14 @@ jobs:
     timeout-minutes: 6
     steps:
       - name: Ask the website to check
-        env:
-          MONITOR_CHECK_KEY: ${{ secrets.MONITOR_CHECK_KEY }}
         run: |
-          if [ -z "$MONITOR_CHECK_KEY" ]; then echo "MONITOR_CHECK_KEY is not set yet; nothing to do."; exit 0; fi
-          # A redirect between the two addresses would drop the key, so each is called directly.
+          token=$(curl --fail --silent --show-error -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=aqvessa-monitor" | jq -r .value)
+          echo "::add-mask::$token"
+          # A redirect between the two addresses would drop the token, so each is called directly.
           for host in www.aqvessa.org aqvessa.org; do
             code=$(curl --silent --max-time 150 --output reply.json --write-out '%{http_code}' -X POST \
-              -H "Authorization: Bearer $MONITOR_CHECK_KEY" "https://$host/api/monitor/check" || true)
+              -H "Authorization: Bearer $token" "https://$host/api/monitor/check" || true)
             if [ "$code" = "200" ]; then cat reply.json; exit 0; fi
             echo "$host answered with $code"
           done
