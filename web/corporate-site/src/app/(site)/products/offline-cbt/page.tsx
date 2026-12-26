@@ -12,8 +12,8 @@ import { PAGES } from "@/content/pages";
 import { stageOf } from "@/content/products";
 import { formatDate } from "@/lib/dates";
 import { pageMetadata } from "@/lib/metadata";
-import studentExam from "../../../../public/products/offline-cbt/student-exam.png";
-import teacherReview from "../../../../public/products/offline-cbt/teacher-review.png";
+import studentExam from "../../../../../public/products/offline-cbt/student-exam.png";
+import teacherReview from "../../../../../public/products/offline-cbt/teacher-review.png";
 
 const page = PAGES.offlineCbt;
 

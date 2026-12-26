@@ -43,4 +43,4 @@ export function LegalBlock({ id, eyebrow, title, children }: { id: string; eyebr
   );
 }
 
-export const LEGAL_UPDATED = "2026-11-15";
+export const LEGAL_UPDATED = "2026-12-26";

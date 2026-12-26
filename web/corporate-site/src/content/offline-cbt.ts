@@ -16,6 +16,8 @@ export const OFFLINE_CBT = {
     {
       name: "Teacher app",
       download: {
+        /** Counted link: /download/<slug> adds one to the daily count, then sends the file at href. */
+        slug: "offline-cbt-teacher",
         href: "/products/offline-cbt/Offline-CBT-Teacher-Setup.exe",
         size: "5.8 MB",
         sha256: "084631cf6081f645bd80c0cd73c0039c97809facd91ab0466ab67db532c610dc",
@@ -34,6 +36,8 @@ export const OFFLINE_CBT = {
     {
       name: "Student app",
       download: {
+        /** Counted link: /download/<slug> adds one to the daily count, then sends the file at href. */
+        slug: "offline-cbt-student",
         href: "/products/offline-cbt/Offline-CBT-Student-Setup.exe",
         size: "5.0 MB",
         sha256: "a11f103bb1f97c39f61c40113e4b5f4dee4e038a92c593fa097fe7548831114c",

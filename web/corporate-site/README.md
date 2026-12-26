@@ -12,7 +12,7 @@ npm install
 npm run dev        # http://localhost:3000
 npm run typecheck
 npm test           # copy rules, content integrity, date formatting
-npm run build      # every route prerenders as static HTML
+npm run build      # every public page prerenders as static HTML
 ```
 
 CI (`.github/workflows/corporate-site.yml` at the repository root) runs typecheck, tests and build on every pull request and every push to `main` that touches this folder.
@@ -66,7 +66,47 @@ Delivery uses the Resend HTTP API (`src/lib/mailer.ts`). Set these in the Vercel
 | `ENQUIRY_FROM` | Sender on a domain verified with Resend, for example `Aqvessa website <enquiries@aqvessa.org>` |
 | `ENQUIRY_TO` | Optional. Defaults to `info@aqvessa.org` |
 
-The form and the privacy notice assume no cookies and no analytics. If either changes, update `/legal/privacy`.
+The privacy notice says the public pages set no cookies and run no analytics, that the staff area sets one sign-in cookie, and that downloads are counted per file and day. If either changes, update `/legal/privacy`.
+
+## Monitoring dashboard
+
+A private area at `/admin` for the owner: uptime, hosting, errors, customers, recurring revenue, usage and downloads.
+
+**This repository is public.** Client names, addresses of client systems, customers and amounts live only in the database. Never commit them, not even in a test or a workflow.
+
+| Screen | Where its figures come from |
+| --- | --- |
+| Overview, Software | Requests to each address you add, every 30 minutes, kept for 90 days |
+| Hosting | Vercel, Railway, Neon and Sentry, read when the page opens and cached for five minutes |
+| Customers | Entered by hand. No payment provider is connected |
+| Usage | Daily totals each product sends to `/api/monitor/usage`, downloads counted at `/download/<file>`, and GitHub release counts |
+
+### Set up
+
+1. Create an empty Postgres database (Neon, its own project) and set the first three variables below in the Vercel project, for Production.
+2. In GitHub, under Settings, Secrets and variables, Actions, add the secret `MONITOR_CHECK_KEY` with the same value as in Vercel.
+3. Deploy, open `/admin/setup`, enter the setup key and choose an email and password. This also creates the tables.
+4. Remove `MONITOR_SETUP_KEY` and redeploy, which closes `/admin/setup`. To choose a new password later, set it again.
+5. Add the optional keys, redeploy, and choose projects under Software.
+
+| Variable | Purpose |
+| --- | --- |
+| `MONITOR_DATABASE_URL` | Required. Pooled Postgres connection string |
+| `MONITOR_SETUP_KEY` | Required once. A random value of 24 characters or more |
+| `MONITOR_CHECK_KEY` | Required. Another random value of 24 characters or more. Starts the checks |
+| `MONITOR_VERCEL_TOKEN`, `MONITOR_VERCEL_TEAM` | Deployments and the project list. The team is its ID |
+| `MONITOR_RAILWAY_TOKENS` | Account tokens, one per Railway account, separated by commas |
+| `MONITOR_NEON_KEY`, `MONITOR_NEON_ORG` | Database compute against the monthly allowance |
+| `MONITOR_SENTRY_TOKEN`, `MONITOR_SENTRY_ORG`, `MONITOR_SENTRY_URL` | Unresolved errors. The address is the region's, for example `https://de.sentry.io` |
+| `MONITOR_GITHUB_TOKEN` | Only for release counts in private repositories |
+
+The hosting keys can do more than read, so keep them in Vercel as sensitive variables and give each the narrowest scope and an expiry date. The dashboard only ever reads with them.
+
+### Good to know
+
+- Vercel's Hobby plan runs a schedule once a day at most, so `.github/workflows/monitor.yml` starts the checks. GitHub can start them late, and switches schedules off after 60 days without activity in a public repository. The dashboard then shows "Not checked lately".
+- A check can wake the database behind a page. Thirty minutes keeps that within Neon's free allowance; checking more often may not.
+- There is no alert by email or phone, and no second sign-in step.
 
 ## Where things live
 

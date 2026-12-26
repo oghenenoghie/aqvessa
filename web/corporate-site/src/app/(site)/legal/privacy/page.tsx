@@ -116,7 +116,14 @@ export default function PrivacyPage() {
       </LegalBlock>
 
       <LegalBlock id="cookies" eyebrow="Cookies and scripts" title="Cookies, scripts and logs">
-        <p>This website does not set cookies and does not run analytics or advertising scripts. The enquiry form sets no cookies either.</p>
+        <p>
+          The public pages of this website do not set cookies and do not run analytics or advertising scripts. The enquiry form sets no
+          cookies either. A separate sign-in area for our own staff sets one cookie, which keeps them signed in.
+        </p>
+        <p>
+          When someone downloads an installer from this website, we add one to a daily count for that file. The count holds the file, its
+          version and the date, and nothing about the person or their device.
+        </p>
         <p>
           The colour theme follows your device setting, and nothing about your visit is stored by this website in your browser. When you
           submit the form, your IP address is held briefly in the memory of our server to count submissions, and is not stored in a

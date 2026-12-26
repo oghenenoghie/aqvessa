@@ -2,10 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { IconSprite } from "@/components/icons";
-import { ScrollProgress } from "@/components/scroll-progress";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-import { UtilityBar } from "@/components/utility-bar";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -30,12 +26,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-NG" className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body>
-        <ScrollProgress />
         <IconSprite />
-        <UtilityBar />
-        <SiteHeader />
         {children}
-        <SiteFooter />
       </body>
     </html>
   );
