@@ -87,7 +87,8 @@ export const PRODUCTS: readonly Product[] = [
         value: "Designed for school computer labs without a continuous internet connection. Exam packages and result transfers can use removable storage.",
       },
     ],
-    url: null,
+    url: "https://github.com/oghenenoghie/cbt",
+    urlLabel: "View the development repository",
   },
 ];
 
