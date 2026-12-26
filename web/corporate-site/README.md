@@ -83,17 +83,15 @@ A private area at `/admin` for the owner: uptime, hosting, errors, customers, re
 
 ### Set up
 
-1. Create an empty Postgres database (Neon, its own project) and set the first three variables below in the Vercel project, for Production.
-2. In GitHub, under Settings, Secrets and variables, Actions, add the secret `MONITOR_CHECK_KEY` with the same value as in Vercel.
-3. Deploy, open `/admin/setup`, enter the setup key and choose an email and password. This also creates the tables.
-4. Remove `MONITOR_SETUP_KEY` and redeploy, which closes `/admin/setup`. To choose a new password later, set it again.
-5. Add the optional keys, redeploy, and choose projects under Software.
+1. Create an empty Postgres database (Neon, its own project) and set the first two variables below in the Vercel project, for Production.
+2. Deploy, open `/admin/setup`, enter the setup key and choose an email and password. This also creates the tables.
+3. Remove `MONITOR_SETUP_KEY` and redeploy, which closes `/admin/setup`. To choose a new password later, set it again.
+4. Add the optional keys, redeploy, and choose projects under Software.
 
 | Variable | Purpose |
 | --- | --- |
 | `MONITOR_DATABASE_URL` | Required. Pooled Postgres connection string |
 | `MONITOR_SETUP_KEY` | Required once. A random value of 24 characters or more |
-| `MONITOR_CHECK_KEY` | Required. Another random value of 24 characters or more. Starts the checks |
 | `MONITOR_VERCEL_TOKEN`, `MONITOR_VERCEL_TEAM` | Deployments and the project list. The team is its ID |
 | `MONITOR_RAILWAY_TOKENS` | Account tokens, one per Railway account, separated by commas |
 | `MONITOR_NEON_KEY`, `MONITOR_NEON_ORG` | Database compute against the monthly allowance |
@@ -104,7 +102,7 @@ The hosting keys can do more than read, so keep them in Vercel as sensitive vari
 
 ### Good to know
 
-- Vercel's Hobby plan runs a schedule once a day at most, so `.github/workflows/monitor.yml` starts the checks. GitHub can start them late, and switches schedules off after 60 days without activity in a public repository. The dashboard then shows "Not checked lately".
+- Vercel's Hobby plan runs a schedule once a day at most, so `.github/workflows/monitor.yml` starts the checks. It proves itself with a token GitHub signs for each run (`src/lib/monitor/workflow-token.ts`), so there is no key to store. Renaming the repository, the branch or that file stops the checks until the code matches. GitHub can start them late, and switches schedules off after 60 days without activity in a public repository. The dashboard then shows "Not checked lately".
 - A check can wake the database behind a page. Thirty minutes keeps that within Neon's free allowance; checking more often may not.
 - There is no alert by email or phone, and no second sign-in step.
 

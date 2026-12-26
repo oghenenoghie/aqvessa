@@ -13,6 +13,8 @@ async function attempt(url: string): Promise<Outcome> {
     });
     const ms = Math.round(performance.now() - started);
     await res.body?.cancel();
+    // Vercel's own sign-in page answers with 200, which says nothing about the software behind it.
+    if (res.redirected && new URL(res.url).hostname === "vercel.com") return { ok: false, status: res.status, ms, problem: "Hidden behind Vercel sign-in" };
     return { ok: res.ok, status: res.status, ms, problem: res.ok ? null : `Answered with ${res.status}` };
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "TimeoutError";
