@@ -149,7 +149,7 @@ describe("pages", () => {
     const routes = ROUTES.map((route) => route.href);
     for (const item of [...NAV, ...PRODUCT_NAV]) {
       expect(routes).toContain(item.href);
-      const file = join(process.cwd(), "src/app", item.href, "page.tsx");
+      const file = join(process.cwd(), "src/app/(site)", item.href, "page.tsx");
       expect(statSync(file).isFile()).toBe(true);
     }
   });

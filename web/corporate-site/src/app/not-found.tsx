@@ -1,3 +1,4 @@
+import { SiteChrome } from "@/components/site-chrome";
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
 
@@ -5,6 +6,7 @@ export const metadata: Metadata = { title: "Page not found", robots: { index: fa
 
 export default function NotFound() {
   return (
+    <SiteChrome>
     <main id="main" tabIndex={-1} className="focus:outline-none">
       <section className="py-16">
         <div className="wrap grid gap-4">
@@ -17,5 +19,6 @@ export default function NotFound() {
         </div>
       </section>
     </main>
+    </SiteChrome>
   );
 }

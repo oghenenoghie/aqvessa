@@ -1,0 +1,33 @@
+name: Monitor
+
+# Asks the website to check every tracked system. This repository is public, and so are its logs:
+# the reply holds a count only, never a name or an address.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: monitor
+
+jobs:
+  check:
+    name: Run checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Ask the website to check
+        env:
+          MONITOR_CHECK_KEY: ${{ secrets.MONITOR_CHECK_KEY }}
+        run: |
+          if [ -z "$MONITOR_CHECK_KEY" ]; then echo "MONITOR_CHECK_KEY is not set yet; nothing to do."; exit 0; fi
+          # A redirect between the two addresses would drop the key, so each is called directly.
+          for host in www.aqvessa.org aqvessa.org; do
+            code=$(curl --silent --max-time 150 --output reply.json --write-out '%{http_code}' -X POST \
+              -H "Authorization: Bearer $MONITOR_CHECK_KEY" "https://$host/api/monitor/check" || true)
+            if [ "$code" = "200" ]; then cat reply.json; exit 0; fi
+            echo "$host answered with $code"
+          done
+          exit 1

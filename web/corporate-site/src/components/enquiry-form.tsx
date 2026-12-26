@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
-import { submitEnquiry } from "@/app/contact/actions";
+import { submitEnquiry } from "@/app/(site)/contact/actions";
 import { Field, FieldError, controlClass } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import {
