@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { INSTALLERS } from "@/content/installers";
 import { endSession, recordFailure, requireAdmin, startSession, tooManyFailures } from "@/lib/monitor/auth";
 import { runChecks } from "@/lib/monitor/checks";
 import { hashPassword, newToken, secretMatches, sha256, verifyPassword } from "@/lib/monitor/crypto";
@@ -131,6 +132,18 @@ export async function createUsageKey(_: Result, form: FormData): Promise<Result>
   const key = newToken();
   await db()`update software set usage_key_hash = ${sha256(key)} where id = ${id}`;
   return done("Copy this key now. It is not shown again, and any earlier key has stopped working.", key);
+}
+
+export async function switchInstaller(_: Result, form: FormData): Promise<Result> {
+  await requireAdmin();
+  const installer = INSTALLERS.find((i) => i.slug === text(form, "file"));
+  const enabled = oneOf(text(form, "to"), ["on", "off"] as const);
+  if (!installer || !enabled) return fail("Reload the page and try again.");
+  await db()`insert into download_settings (file, enabled) values (${installer.slug}, ${enabled === "on"})
+    on conflict (file) do update set enabled = excluded.enabled, changed_at = now()`;
+  revalidatePath("/downloads");
+  revalidatePath("/products/offline-cbt");
+  return done(enabled === "on" ? "Visitors can download it." : "Visitors can no longer download it.");
 }
 
 const STATUSES = ["trial", "active", "past_due", "cancelled"] as const;

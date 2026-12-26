@@ -79,7 +79,7 @@ A private area at `/admin` for the owner: uptime, hosting, errors, customers, re
 | Overview, Software | Requests to each address you add, every 30 minutes, kept for 90 days |
 | Hosting | Vercel, Railway, Neon and Sentry, read when the page opens and cached for five minutes |
 | Customers | Entered by hand. No payment provider is connected |
-| Usage | Daily totals each product sends to `/api/monitor/usage`, downloads counted at `/download/<file>`, and GitHub release counts |
+| Downloads | Daily totals each product sends to `/api/monitor/usage`, downloads counted at `/download/<file>`, and GitHub release counts |
 
 ### Set up
 
@@ -99,6 +99,10 @@ A private area at `/admin` for the owner: uptime, hosting, errors, customers, re
 | `MONITOR_GITHUB_TOKEN` | Only for release counts in private repositories |
 
 The hosting keys can do more than read, so keep them in Vercel as sensitive variables and give each the narrowest scope and an expiry date. The dashboard only ever reads with them.
+
+### Turning a download off
+
+The Downloads screen has a switch for each installer in `src/content/installers.ts`. Off removes the button from the public pages, and refuses both `/download/<file>` and the file's direct address (`src/proxy.ts`). If the database does not answer, installers are refused until it does. Copies outside this website, such as GitHub releases and the files in this public repository, are not affected.
 
 ### Good to know
 

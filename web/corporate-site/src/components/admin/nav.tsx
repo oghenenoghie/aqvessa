@@ -9,14 +9,14 @@ const ITEMS = [
   ["/admin/software", "Software"],
   ["/admin/infrastructure", "Hosting"],
   ["/admin/customers", "Customers"],
-  ["/admin/usage", "Usage"],
+  ["/admin/usage", "Downloads"],
 ] as const;
 
 export function AdminNav() {
   const path = usePathname();
   return (
     <nav aria-label="Dashboard" className="overflow-x-auto [scrollbar-width:none]">
-      <ul className="wrap flex gap-4 sm:gap-6">
+      <ul className="wrap flex gap-3 sm:gap-6">
         {ITEMS.map(([href, label]) => {
           const current = href === "/admin" ? path === href : path.startsWith(href);
           return (

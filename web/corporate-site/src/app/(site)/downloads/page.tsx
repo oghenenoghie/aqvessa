@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { InstallerLink } from "@/components/installer-link";
 import { OfflineCbtDownloads } from "@/components/offline-cbt-downloads";
 import { PageIntro } from "@/components/page-intro";
 import { SectionHead, sectionClass } from "@/components/section-head";
-import { ArrowIcon, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { PAGES } from "@/content/pages";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -10,6 +11,9 @@ const page = PAGES.downloads;
 const release = "https://github.com/oghenenoghie/cbt/releases/latest/download";
 
 export const metadata: Metadata = pageMetadata(page, "/downloads");
+
+/** The dashboard refreshes this page at once when an installer is turned on or off. This is the fallback. */
+export const revalidate = 86400;
 
 export default function DownloadsPage() {
   return (
@@ -45,9 +49,7 @@ export default function DownloadsPage() {
               upload key material.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <ButtonLink variant="line" href={`${release}/CBT-Offline-Trust-Root-Setup.exe`} target="_blank" rel="noopener noreferrer">
-                Download trust-root utility <ArrowIcon />
-              </ButtonLink>
+              <InstallerLink slug="cbt-trust-root">Download trust-root utility</InstallerLink>
               <ButtonLink variant="line" href={`${release}/SHA256SUMS.txt`} target="_blank" rel="noopener noreferrer">
                 SHA-256 checksum
               </ButtonLink>
