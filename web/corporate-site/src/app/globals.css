@@ -1,4 +1,8 @@
 @import "tailwindcss";
+/* Fonts ship with the site, so neither a build nor a visitor depends on Google Fonts. */
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/inter";
+@import "@fontsource/jetbrains-mono/400.css";
 
 /* AQVESSA — Digital Frontier visual system */
 :root {
@@ -66,9 +70,9 @@
   --color-deep-muted: var(--deep-muted);
   --color-deep-brand: var(--deep-brand);
   --color-on-deep-brand: var(--on-deep-brand);
-  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
-  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 @utility type-display-xl {
