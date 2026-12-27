@@ -7,7 +7,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { formatDate } from "@/lib/dates";
 import { requireAdmin } from "@/lib/monitor/auth";
 import { invoiceMoney, plainAmount, showHundredths, showRate, todayInLagos, totals } from "@/lib/monitor/invoice";
-import { getInvoice, invoiceSettings, listClients } from "@/lib/monitor/invoice-data";
+import { getInvoice, invoiceSettings, listClients, missingDetails } from "@/lib/monitor/invoice-data";
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
@@ -25,7 +25,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <a href={pdf} download className="py-3 type-body-sm link">Download the saved draft as PDF</a>
         </div>
         <InvoiceForm
-          clients={clients} dueDays={settings.dueDays} nextNumber={settings.prefix + String(settings.nextNumber).padStart(4, "0")}
+          missing={missingDetails(settings.issuer)} clients={clients} dueDays={settings.dueDays} nextNumber={settings.prefix + String(settings.nextNumber).padStart(4, "0")}
           draft={{
             id, billTo: invoice.billTo, issued: invoice.issuedOn, due: invoice.dueOn, currency, vat: showRate(invoice.vatBasisPoints), notes: invoice.notes,
             discount: invoice.discountMinor ? plainAmount(invoice.discountMinor, currency) : "",

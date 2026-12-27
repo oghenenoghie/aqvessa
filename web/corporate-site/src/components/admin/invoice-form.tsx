@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useId, useState, type FormEvent } from "react";
 import { saveInvoice } from "@/app/admin/invoice-actions";
 import { control, FieldRow } from "@/components/admin/ui";
@@ -16,7 +17,9 @@ type Keyed = FormLine & { key: number };
 
 const BLANK: FormLine = { item: "", detail: "", quantity: "1", price: "" };
 
-export function InvoiceForm({ draft, clients, dueDays, nextNumber }: { draft: InvoiceDraft; clients: BillTo[]; dueDays: number; nextNumber: string }) {
+export function InvoiceForm({ draft, clients, dueDays, nextNumber, missing }: {
+  draft: InvoiceDraft; clients: BillTo[]; dueDays: number; nextNumber: string; /** Company details that must be saved before anything can be issued. */ missing: string[];
+}) {
   const uid = useId();
   const [result, run, pending] = useActionState(saveInvoice, null);
   const [v, setV] = useState(draft);
@@ -40,6 +43,13 @@ export function InvoiceForm({ draft, clients, dueDays, nextNumber }: { draft: In
 
   return (
     <form onSubmit={submit} className="grid gap-10">
+      {missing.length ? (
+        <div className="rounded-md border border-signal-warning bg-surface p-4 type-body-sm">
+          <p className="font-medium text-signal-warning">Set up your invoice details first</p>
+          <p className="mt-2 max-w-prose">Your {missing.join(", ")} must be saved before you can issue an invoice. Until then you can only save drafts.</p>
+          <Link href="/admin/invoices/settings" className="mt-2 inline-flex min-h-11 items-center link">Open invoice settings</Link>
+        </div>
+      ) : null}
       {v.id ? <input type="hidden" name="id" value={v.id} /> : null}
       <fieldset className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-4 type-heading-md">Bill to</legend>
@@ -108,11 +118,11 @@ export function InvoiceForm({ draft, clients, dueDays, nextNumber }: { draft: In
 
       <div className="grid gap-3">
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" name="intent" value="issue" disabled={pending}>{pending ? "Saving" : `Issue as ${nextNumber}`}</Button>
-          <Button type="submit" name="intent" value="draft" variant="line" disabled={pending}>Save as draft</Button>
+          {missing.length ? null : <Button type="submit" name="intent" value="issue" disabled={pending}>{pending ? "Saving" : `Issue as ${nextNumber}`}</Button>}
+          <Button type="submit" name="intent" value="draft" variant={missing.length ? "primary" : "line"} disabled={pending}>Save as draft</Button>
         </div>
         <p role="status" className={cn("type-body-sm", result && !result.ok ? "text-signal-danger" : "text-ink-muted")}>
-          {result ? `Error: ${result.message}` : "Issuing gives the invoice its number and locks it. A draft can still be changed."}
+          {result ? `Error: ${result.message}` : missing.length ? "You can issue this draft after you save your invoice details." : "Issuing gives the invoice its number and locks it. A draft can still be changed."}
         </p>
       </div>
     </form>

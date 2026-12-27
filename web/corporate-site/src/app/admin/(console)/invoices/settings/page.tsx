@@ -10,12 +10,14 @@ const COMPANY: [keyof Issuer, string][] = [
   ["email", "Email"], ["website", "Website"], ["phone", "Phone"], ["headerLine", "Line under the word INVOICE"],
 ];
 const BANK: [keyof Issuer, string][] = [["bankName", "Bank"], ["accountName", "Account name"], ["accountNumber", "Account number"]];
+// The same details that missingDetails asks for.
+const REQUIRED = new Set<keyof Issuer>(["address", "bankName", "accountName", "accountNumber"]);
 
 export default async function InvoiceSettingsPage() {
   await requireAdmin();
   const s = await invoiceSettings();
   const field = ([name, label]: [keyof Issuer, string]) => (
-    <FieldRow key={name} label={label} name={name}><input id={name} name={name} defaultValue={s.issuer[name]} autoComplete="off" className={control} /></FieldRow>
+    <FieldRow key={name} label={REQUIRED.has(name) ? label : `${label} (optional)`} name={name}><input required={REQUIRED.has(name)} id={name} name={name} defaultValue={s.issuer[name]} autoComplete="off" className={control} /></FieldRow>
   );
   return (
     <>
