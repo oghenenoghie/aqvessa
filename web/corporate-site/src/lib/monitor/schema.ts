@@ -77,4 +77,43 @@ create table if not exists usage_daily (
   sign_ups int not null check (sign_ups >= 0),
   primary key (software_id, day)
 );
+alter table customers add column if not exists address text;
+alter table customers add column if not exists city text;
+alter table customers add column if not exists contact text;
+alter table customers add column if not exists tin text;
+create table if not exists invoice_settings (
+  id int primary key default 1 check (id = 1),
+  issuer jsonb not null,
+  vat_basis_points int not null default 750 check (vat_basis_points between 0 and 10000),
+  due_days int not null default 10 check (due_days between 0 and 365),
+  prefix text not null default 'INV-',
+  next_number int not null default 1 check (next_number > 0)
+);
+create table if not exists invoices (
+  id bigint generated always as identity primary key,
+  number text unique,
+  customer_id bigint not null references customers(id) on delete restrict,
+  status text not null default 'draft' check (status in ('draft','issued','paid','void')),
+  issued_on date not null,
+  due_on date not null check (due_on >= issued_on),
+  currency text not null check (currency ~ '^[A-Z]{3}$'),
+  vat_basis_points int not null check (vat_basis_points between 0 and 10000),
+  discount_minor bigint not null default 0 check (discount_minor >= 0),
+  notes text not null default '',
+  bill_to jsonb not null,
+  issuer jsonb,
+  paid_on date,
+  created_at timestamptz not null default now(),
+  check (status = 'draft' or (number is not null and issuer is not null)),
+  check ((status = 'paid') = (paid_on is not null))
+);
+create table if not exists invoice_lines (
+  invoice_id bigint not null references invoices(id) on delete cascade,
+  position int not null,
+  name text not null,
+  detail text not null default '',
+  quantity int not null check (quantity > 0),
+  unit_minor bigint not null check (unit_minor >= 0),
+  primary key (invoice_id, position)
+);
 `;

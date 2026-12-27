@@ -79,6 +79,7 @@ A private area at `/admin` for the owner: uptime, hosting, errors, customers, re
 | Overview, Software | Requests to each address you add, every 30 minutes, kept for 90 days |
 | Hosting | Vercel, Railway, Neon and Sentry, read when the page opens and cached for five minutes |
 | Customers | Entered by hand. No payment provider is connected |
+| Invoices | Made here from the owner's invoice template. Payments are marked by hand |
 | Downloads | Daily totals each product sends to `/api/monitor/usage`, downloads counted at `/download/<file>`, and GitHub release counts |
 
 ### Set up
@@ -99,6 +100,15 @@ A private area at `/admin` for the owner: uptime, hosting, errors, customers, re
 | `MONITOR_GITHUB_TOKEN` | Only for release counts in private repositories |
 
 The hosting keys can do more than read, so keep them in Vercel as sensitive variables and give each the narrowest scope and an expiry date. The dashboard only ever reads with them.
+
+### Invoices
+
+`/admin/invoices` makes client invoices as PDF files. The layout, sizes and colours in `src/lib/monitor/invoice-pdf.tsx` follow the owner's Word template.
+
+- Company details, the bank account, the VAT rate and the next number are set under Invoice settings. They live only in the database, because this repository is public.
+- A draft can be changed or deleted. Issuing gives it the next number and freezes it, with the company and bank details of that day. A mistake is voided, never deleted, so no number goes missing.
+- VAT is charged after the discount. The VAT column shows when there is VAT and no discount.
+- The tables are in `src/lib/monitor/schema.ts`. A database set up before invoices existed needs those statements run once, before the code that uses them is deployed.
 
 ### Turning a download off
 
