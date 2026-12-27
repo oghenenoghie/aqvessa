@@ -30,6 +30,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The invoice PDF reads its fonts and logo from disk, so they must ship with that one route.
+  outputFileTracingIncludes: { "/admin/invoices/[id]/pdf": ["./src/assets/invoice/*"] },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

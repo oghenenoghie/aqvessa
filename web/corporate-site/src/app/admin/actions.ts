@@ -8,28 +8,21 @@ import { runChecks } from "@/lib/monitor/checks";
 import { hashPassword, newToken, secretMatches, sha256, verifyPassword } from "@/lib/monitor/crypto";
 import { KINDS } from "@/lib/monitor/data";
 import { applySchema, databaseConfigured, db, schemaReady } from "@/lib/monitor/db";
+import { fail, oneOf, recordId, text } from "@/lib/monitor/forms";
 import { CURRENCIES, githubRepo, isDay, monitorUrl, parseAmount } from "@/lib/monitor/metrics";
 import { vercelProjects } from "@/lib/monitor/sources";
 
 export type Result = { ok: boolean; message: string; secret?: string } | null;
 
-const fail = (message: string): Result => ({ ok: false, message });
 const done = (message: string, secret?: string): Result => {
   revalidatePath("/admin", "layout");
   return { ok: true, message, secret };
-};
-const text = (form: FormData, name: string, max = 200) => {
-  const value = form.get(name);
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
 };
 /** Passwords are taken exactly as typed: never trimmed. */
 const secret = (form: FormData, name: string) => {
   const value = form.get(name);
   return typeof value === "string" && value.length <= 200 ? value : "";
 };
-const oneOf = <T extends string>(value: string, allowed: readonly T[]): T | null => allowed.find((a) => a === value) ?? null;
-const recordId = (form: FormData, name = "id") => (/^\d{1,18}$/.test(text(form, name)) ? text(form, name) : null);
-
 export async function setUp(_: Result, form: FormData): Promise<Result> {
   if (!databaseConfigured()) return fail("The database is not connected. Set MONITOR_DATABASE_URL first.");
   // The tables must exist before a failed attempt can be counted. Creating them again changes nothing.
