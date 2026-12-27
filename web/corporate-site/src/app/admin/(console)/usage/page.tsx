@@ -18,8 +18,8 @@ export default async function UsagePage() {
   return (
     <>
       <h1 className="mb-8 type-heading-lg">Downloads and usage</h1>
-      <Section title="Downloads on this website" aside="A change shows on the website straight away">
-        <Table caption="Installers on this website" head={["Installer", "Download", ["Last 30 days", "right"], ["All time", "right"]]}>
+      <Section title="Downloads on our websites" aside="A change shows here straight away, and on the Plutus website within a few minutes">
+        <Table caption="Installers on our websites" head={["Installer", "Download", ["Last 30 days", "right"], ["All time", "right"]]}>
           {INSTALLERS.map((i) => {
             const counts = downloads.filter((d) => d.file === i.slug);
             const isOff = off.has(i.slug);
