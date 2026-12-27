@@ -143,6 +143,7 @@ export async function switchInstaller(_: Result, form: FormData): Promise<Result
     on conflict (file) do update set enabled = excluded.enabled, changed_at = now()`;
   revalidatePath("/downloads");
   revalidatePath("/products/offline-cbt");
+  revalidatePath("/api/downloads");
   return done(enabled === "on" ? "Visitors can download it." : "Visitors can no longer download it.");
 }
 

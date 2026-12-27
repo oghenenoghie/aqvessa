@@ -104,6 +104,8 @@ The hosting keys can do more than read, so keep them in Vercel as sensitive vari
 
 The Downloads screen has a switch for each installer in `src/content/installers.ts`. Off removes the button from the public pages, and refuses both `/download/<file>` and the file's direct address (`src/proxy.ts`). If the database does not answer, installers are refused until it does. Copies outside this website, such as GitHub releases and the files in this public repository, are not affected.
 
+The three Plutus Desktop installers are offered on the Plutus website (`plutus-technologies-landing-page`), not here. Its buttons read `/api/downloads` and link to `/download/plutus-windows`, `plutus-mac` and `plutus-linux`, so the same switches control and count them. They start as off. Renaming those links breaks the Plutus buttons.
+
 ### Good to know
 
 - Vercel's Hobby plan runs a schedule once a day at most, so `.github/workflows/monitor.yml` starts the checks. It proves itself with a token GitHub signs for each run (`src/lib/monitor/workflow-token.ts`), so there is no key to store. Renaming the repository, the branch or that file stops the checks until the code matches. GitHub can start them late, and switches schedules off after 60 days without activity in a public repository. The dashboard then shows "Not checked lately".
