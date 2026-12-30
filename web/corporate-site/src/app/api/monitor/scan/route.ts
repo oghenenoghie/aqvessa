@@ -2,6 +2,7 @@ import { bearer } from "@/lib/monitor/crypto";
 import { databaseConfigured, schemaReady, securityReady } from "@/lib/monitor/db";
 import { readReport } from "@/lib/monitor/findings";
 import { finishScan, saveReport, scanTargets } from "@/lib/monitor/security";
+import { saveUpdates } from "@/lib/monitor/updates";
 import { fromWorkflow } from "@/lib/monitor/workflow-token";
 
 export const maxDuration = 300;
@@ -25,6 +26,7 @@ export const POST = (request: Request) =>
     const report = readReport(await request.json());
     if (!report) throw new Error("A report was out of shape");
     await saveReport(report.softwareId, report.results);
+    if (report.updates) await saveUpdates(report.softwareId, report.updates);
     return { saved: true };
   });
 

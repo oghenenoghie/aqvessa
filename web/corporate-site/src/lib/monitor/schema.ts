@@ -145,6 +145,20 @@ create table if not exists findings (
   unique (software_id, check_name, fingerprint)
 );
 create index if not exists findings_open on findings (severity) where fixed_at is null and dismissed_at is null;
+alter table scan_targets drop constraint if exists scan_targets_check_name_check;
+alter table scan_targets add constraint scan_targets_check_name_check check (check_name in ('packages','secrets','code','site','database','updates'));
+create table if not exists package_updates (
+  software_id bigint not null references software(id) on delete cascade,
+  location text not null,
+  ecosystem text not null,
+  name text not null,
+  current text not null,
+  latest text not null,
+  change text not null check (change in ('major','minor','patch')),
+  found_at timestamptz not null default now(),
+  notified_version text,
+  primary key (software_id, location, ecosystem, name)
+);
 create table if not exists security_summaries (
   sent_at timestamptz primary key default now()
 );
