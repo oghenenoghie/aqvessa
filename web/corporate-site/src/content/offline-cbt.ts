@@ -9,9 +9,9 @@ import type { StageNumber } from "@/content/products";
 export const OFFLINE_CBT = {
   stage: 2 satisfies StageNumber as StageNumber,
   /** ISO date the facts below were last checked against the product's repository. */
-  asOf: "2026-12-25",
-  /** Shown at the top of both apps. */
-  version: "0.4.1",
+  asOf: "2026-12-27",
+  /** Shown in both apps. */
+  version: "0.6.0",
   apps: [
     {
       name: "Teacher app",
@@ -19,17 +19,19 @@ export const OFFLINE_CBT = {
         /** Counted link: /download/<slug> adds one to the daily count, then sends the file at href. */
         slug: "offline-cbt-teacher",
         href: "/products/offline-cbt/Offline-CBT-Teacher-Setup.exe",
-        size: "5.8 MB",
-        sha256: "084631cf6081f645bd80c0cd73c0039c97809facd91ab0466ab67db532c610dc",
+        size: "6.2 MB",
+        sha256: "e47ee349593f01a259b8d4dcb964fc76fd804ec62f29710cdad55e0db4a7de0d",
       },
       text: "For the teacher's or school's computer.",
       points: [
+        "Log in with an administrator or teacher account. The app locks when nobody is using it",
         "Set up classes from Nursery to Senior Secondary, with subjects and academic sessions",
         "Write questions with images and labelled diagrams",
         "Import questions from Word or Excel, and check them before saving",
         "Generate an exam file for every candidate in a class",
         "Import candidates' answers to create results automatically, then mark essays and short answers",
         "Review and re-mark any answer, and give out a corrected result",
+        "Print the answer key, every candidate's answer script and every result for an exam",
         "Print results with the school's name and logo, and export reports for Excel",
       ],
     },
@@ -39,8 +41,8 @@ export const OFFLINE_CBT = {
         /** Counted link: /download/<slug> adds one to the daily count, then sends the file at href. */
         slug: "offline-cbt-student",
         href: "/products/offline-cbt/Offline-CBT-Student-Setup.exe",
-        size: "5.0 MB",
-        sha256: "a11f103bb1f97c39f61c40113e4b5f4dee4e038a92c593fa097fe7548831114c",
+        size: "5.4 MB",
+        sha256: "921dd5d2f32d5259403ea4cf1d7cd253a39f485fc7a2116a3b6d4d630ef5a778",
       },
       text: "For the computers candidates sit at.",
       points: [
@@ -74,6 +76,7 @@ export const OFFLINE_CBT = {
     "Use a 64-bit Windows 10 or 11 computer, and stay online while installing",
     "Open the downloaded setup file and follow the steps",
     "The installers are not code-signed, so your browser or Windows may show a warning. Compare the checksum before you choose to run one",
+    "If you already have an earlier version, make a backup in both apps before you install this one. The Teacher app then asks you to create an administrator account",
     "Use made-up names and questions. Do not use this version for a real exam",
   ],
   facts: [

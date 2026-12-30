@@ -13,15 +13,15 @@ import { stageOf } from "@/content/products";
 import { formatDate } from "@/lib/dates";
 import { pageMetadata } from "@/lib/metadata";
 import studentExam from "../../../../../public/products/offline-cbt/student-exam.png";
-import teacherReview from "../../../../../public/products/offline-cbt/teacher-review.png";
+import teacherHome from "../../../../../public/products/offline-cbt/teacher-home.png";
 
 const page = PAGES.offlineCbt;
 
 export const metadata: Metadata = pageMetadata(page, "/products/offline-cbt");
 
 const SCREENS = [
-  { image: studentExam, alt: "Student app showing a diagram question about the water cycle, with numbered points to label.", caption: "Student app: a diagram question during an exam." },
-  { image: teacherReview, alt: "Teacher app showing two imported results, with each answer beside the correct one and a field for marking a short answer.", caption: "Teacher app: marking a candidate's answers." },
+  { image: studentExam, alt: "Student app showing the first question of a maths test, with two answers to choose from and the time left.", caption: "Student app: answering a question during an exam." },
+  { image: teacherHome, alt: "Teacher app home page, with a side menu and the six steps of running an exam, each with its own button.", caption: "Teacher app: the home page, with the six steps of an exam." },
 ] as const;
 
 export const revalidate = 86400;
