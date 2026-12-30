@@ -107,14 +107,14 @@ The hosting keys can do more than read, so keep them in Vercel as sensitive vari
 
 ### Security
 
-`/admin/security` lists what the daily scan finds. The workflow asks the dashboard what to scan, scans it, and sends the results back. Nothing from a scanned repository is installed, built or run.
+`/admin/security` lists what the daily scan finds. The workflow asks the dashboard what to scan, scans it, and sends the results back. Nothing from a scanned repository is installed, built or run. The scanner is written in Python and lives in [`security/`](../../security/README.md) at the top of the repository.
 
 | Check | Tool | Reads |
 | --- | --- | --- |
 | Packages | osv-scanner | Lock files, against the OSV database of known vulnerabilities |
 | Secrets | gitleaks | The whole git history. The secret itself is never stored or sent |
 | Code | Semgrep | The latest code. Never ranked above medium and never alerted, because most hits are harmless |
-| Live site | `scripts/security/scan.ts` | Security headers, headers that name the software such as `X-Powered-By`, the redirect to https, the certificate's expiry, and whether `.env` or `.git` can be read |
+| Live site | `security/scanner/site.py` | Security headers, headers that name the software such as `X-Powered-By`, the redirect to https, the certificate's expiry, and whether `.env` or `.git` can be read |
 
 - `/admin/updates` lists every package with a newer version on npm, PyPI or pub.dev, for the packages a project asks for by name. Each new version is mailed once. Nothing is updated by itself.
 - A system is scanned when it is active under Software and has an address, a repository as `owner/name`, or both. Add a separate entry for a backend that has its own repository.
