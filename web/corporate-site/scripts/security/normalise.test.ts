@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeFrom, compareVersions, looksLikeEnv, looksLikeGitHead, packagesFrom, secretsFrom, siteFrom } from "./normalise.ts";
+import { changeBetween, codeFrom, compareVersions, installedFrom, looksLikeEnv, looksLikeGitHead, packagesFrom, secretsFrom, siteFrom } from "./normalise.ts";
 
 const advisory = (id: string, severity: string, fixed?: string) => ({
   id, summary: `${id} summary`, database_specific: { severity },
@@ -25,6 +25,7 @@ describe("secrets", () => {
   it("ranks a named key above a guess, and a sample below both", () => {
     expect(secretsFrom([hit, { ...hit, RuleID: "generic-api-key" }, { ...hit, File: "tests/pay.ts" }, { ...hit, File: ".env.example" }]).map((f) => f.severity)).toEqual(["critical", "medium", "low", "low"]);
   });
+  it("ranks a value named as a secret high even without a known pattern", () => expect(secretsFrom([{ ...hit, RuleID: "generic-api-key", Match: 'api_secret="REDACTED"' }])[0].severity).toBe("high"));
   it("takes an empty report", () => expect(secretsFrom([])).toEqual([]));
 });
 
@@ -47,5 +48,25 @@ describe("live sites", () => {
     expect(looksLikeEnv("<!doctype html><script>API_KEY=1</script>")).toBe(false);
     expect(looksLikeGitHead("ref: refs/heads/main\n")).toBe(true);
     expect(looksLikeGitHead("Not found")).toBe(false);
+  });
+});
+
+describe("updates", () => {
+  const lock = (path: string, ecosystem: string, ...packages: [string, string][]) => ({ source: { path: `/r/${path}` }, packages: packages.map(([name, version]) => ({ package: { name, version, ecosystem } })) });
+  const read = (path: string, text: string, ...results: any[]) => installedFrom([{ path, text }], { results }, "/r").map((i) => `${i.ecosystem} ${i.name} ${i.current}`);
+  it("takes the locked version, from a parent folder in a workspace", () => {
+    const text = JSON.stringify({ dependencies: { next: "^16.0.0", mine: "workspace:*" }, devDependencies: { vite: "^8.0.0" } });
+    expect(read("apps/web/package.json", text, lock("pnpm-lock.yaml", "npm", ["next", "16.3.2"], ["next", "15.0.0"], ["unasked", "1.0.0"]))).toEqual(["npm vite 8.0.0", "npm next 16.3.2"]);
+  });
+  it("reads Python projects and treats _ and - alike", () => {
+    const text = '[project]\nname = "x"\nrequires-python = ">=3.12"\ndependencies = [\n    "Django>=5.1,<6.0",\n    "psycopg[binary]>=3.2",\n    "python_dotenv",\n]\n\n[tool.ruff]\nselect = ["E", "F"]\n\n[project.optional-dependencies]\ndev = [\n    "pytest>=8.3",\n]\n';
+    expect(read("backend/pyproject.toml", text, lock("backend/uv.lock", "PyPI", ["django", "5.2.17"], ["python-dotenv", "1.0.1"]))).toEqual(["PyPI Django 5.2.17", "PyPI psycopg 3.2", "PyPI python_dotenv 1.0.1", "PyPI pytest 8.3"]);
+  });
+  it("reads requirements and Flutter files", () => {
+    expect(read("requirements.txt", "# a\nDjango==5.2.6\nuvicorn[standard]>=0.30 ; x\n-r other.txt\n")).toEqual(["PyPI Django 5.2.6", "PyPI uvicorn 0.30"]);
+    expect(read("m/pubspec.yaml", "name: a\ndependencies:\n  flutter:\n    sdk: flutter\n  http: ^1.2.0\ndev_dependencies:\n  lints: ^4.0.0\nflutter:\n  uses: 1.0\n")).toEqual(["Pub http 1.2.0", "Pub lints 4.0.0"]);
+  });
+  it("measures the step", () => {
+    expect([["1.2.3", "2.0.0"], ["1.2.3", "1.3.0"], ["1.2.3", "1.2.4"], ["0.2.3", "0.3.0"], ["1.2.3", "1.2.3"], ["2.0.0", "1.9.9"]].map(([a, b]) => changeBetween(a, b))).toEqual(["major", "minor", "patch", "major", null, null]);
   });
 });

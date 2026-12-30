@@ -1,4 +1,4 @@
-import { worst, type Finding, type Severity } from "../../src/lib/monitor/findings.ts";
+import { worst, type Change, type Finding, type Severity } from "../../src/lib/monitor/findings.ts";
 
 /** Turns each tool's report into findings. Pure, so it is tested without the tools. */
 
@@ -59,9 +59,11 @@ export function secretsFrom(report: any[]): Finding[] {
   return (report ?? []).map((hit) => {
     const sample = /(^|\/)(tests?|__tests__|fixtures?|mocks?|examples?|docs?)\/|\.example$|\.md$|(mock|fixture|test)[^/]*$/i.test(hit.File);
     const named = hit.RuleID !== "generic-api-key";
+    // With --redact the match keeps the name beside the value, such as api_secret="REDACTED".
+    const telling = /secret|passw|private/i.test(String(hit.Match ?? ""));
     return {
       fingerprint: `${hit.RuleID}:${hit.File}:${hit.Commit}:${hit.StartLine}`,
-      severity: sample ? "low" : named ? "critical" : "medium",
+      severity: sample ? "low" : named ? "critical" : telling ? "high" : "medium",
       title: `Possible secret: ${String(hit.RuleID).replaceAll("-", " ")}`,
       detail: `Added in commit ${String(hit.Commit).slice(0, 8)} on ${String(hit.Date).slice(0, 10)}. Deleting the line does not remove it from the history.`,
       location: `${hit.File}:${hit.StartLine}`,
@@ -119,3 +121,68 @@ export function siteFrom({ headers, upgradesHttp, certificateDays, exposed }: Si
 /** A page that answers every address with 200 must not count as an exposed file, so the content has to match. */
 export const looksLikeEnv = (body: string) => !/<[a-z!]/i.test(body) && /^\s*(export\s+)?[A-Z][A-Z0-9_]{2,}\s*=/m.test(body);
 export const looksLikeGitHead = (body: string) => /^(ref: refs\/|[0-9a-f]{40}\s*$)/.test(body);
+
+export type Installed = { location: string; ecosystem: "npm" | "PyPI" | "Pub"; name: string; current: string };
+
+const plain = (name: string) => name.toLowerCase().replace(/[-_.]+/g, "-");
+/** The lowest version a range allows. Used only where no lock file says what is installed. */
+const floor = (range: string) => range.match(/^[\^~>=\s]*(\d+(?:\.\d+)*)/)?.[1] ?? null;
+
+/**
+ * The packages a project asks for by name, with the version its lock file holds. What those packages bring along is left out:
+ * it moves when they are updated, and known holes in it are already reported by the packages check.
+ */
+export function installedFrom(manifests: readonly { path: string; text: string }[], report: any, root: string): Installed[] {
+  const locked = new Map<string, string>();
+  for (const result of report?.results ?? []) {
+    const lock = String(result.source?.path ?? "").replace(`${root}/`, "");
+    const folder = lock.includes("/") ? lock.slice(0, lock.lastIndexOf("/")) : "";
+    for (const { package: p } of result.packages ?? []) {
+      const key = `${folder}|${p.ecosystem}|${plain(p.name)}`;
+      // A lock file can hold several copies. The newest is nearly always the project's own.
+      if (!locked.has(key) || compareVersions(p.version, locked.get(key)!) > 0) locked.set(key, p.version);
+    }
+  }
+  /** A workspace keeps one lock file at the top, so parent folders are tried as well. */
+  const version = (path: string, ecosystem: string, name: string) => {
+    const parts = path.split("/").slice(0, -1);
+    for (let n = parts.length; n >= 0; n -= 1) {
+      const found = locked.get(`${parts.slice(0, n).join("/")}|${ecosystem}|${plain(name)}`);
+      if (found) return found;
+    }
+    return null;
+  };
+  const list: Installed[] = [];
+  const add = (path: string, ecosystem: Installed["ecosystem"], name: string, range: string) => {
+    const current = version(path, ecosystem, name) ?? floor(range);
+    if (current) list.push({ location: path, ecosystem, name, current });
+  };
+  for (const { path, text } of manifests) {
+    if (path.endsWith("package.json")) {
+      try {
+        const body = JSON.parse(text);
+        for (const [name, range] of Object.entries({ ...body.devDependencies, ...body.dependencies })) if (/^[\^~>=\d]/.test(String(range))) add(path, "npm", name, String(range));
+      } catch {
+        // Not a project file that npm could read either.
+      }
+    } else if (path.endsWith("pyproject.toml")) {
+      const lists = [...text.matchAll(/^(?:dependencies|dev|test|[\w-]+)\s*=\s*\[([^=]*?(?:[<>=!~]=?[^=]*?)*?)^\]/gms)].map((m) => m[1]);
+      for (const m of lists.join("\n").matchAll(/^\s*["']([A-Za-z][\w.-]*)(?:\[[^\]]*\])?\s*([<>=!~][^"';]*)?[^"']*["']/gm)) add(path, "PyPI", m[1], m[2] ?? "");
+    } else if (/requirements[^/]*\.txt$/.test(path)) {
+      for (const m of text.matchAll(/^([A-Za-z][\w.-]*)(?:\[[^\]]*\])?\s*([<>=!~][^;#\s]*)?/gm)) add(path, "PyPI", m[1], m[2] ?? "");
+    } else if (path.endsWith("pubspec.yaml")) {
+      for (const block of text.matchAll(/^(?:dev_)?dependencies:\n((?:[ \t]+.*\n?|\n|#.*\n)*)/gm)) for (const m of block[1].matchAll(/^ {2}([a-z]\w*): *["']?(\^?\d[^"'\s]*)/gm)) add(path, "Pub", m[1], m[2]);
+    }
+  }
+  return list;
+}
+
+/** How far the newest version is from the installed one, or null when there is nothing newer. */
+export function changeBetween(current: string, latest: string): Change | null {
+  if (compareVersions(latest, current) <= 0) return null;
+  const [a, b] = [numbers(current), numbers(latest)];
+  if ((a[0] ?? 0) !== (b[0] ?? 0)) return "major";
+  // Below 1.0 a minor release may break things, as a major one does above it.
+  if ((a[1] ?? 0) !== (b[1] ?? 0)) return a[0] === 0 ? "major" : "minor";
+  return "patch";
+}

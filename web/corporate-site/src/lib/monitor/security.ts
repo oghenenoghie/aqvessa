@@ -2,6 +2,7 @@ import { sendMail } from "@/lib/mailer";
 import { db } from "@/lib/monitor/db";
 import type { CheckName, CheckResult, Severity, Target } from "@/lib/monitor/findings";
 import { issueBody, supabaseFindings, weeklyDue } from "@/lib/monitor/security-rules";
+import { sendUpdates } from "@/lib/monitor/updates";
 import { CONTACT, SITE } from "@/lib/site";
 
 export const scanTargets = async (): Promise<Target[]> =>
@@ -72,7 +73,7 @@ export type Coverage = { id: string; name: string; repo: string | null; url: str
 export async function listCoverage(): Promise<Coverage[]> {
   const [software, checks] = await Promise.all([
     db()`select id, name, github_repo, url from software where active order by lower(name)`,
-    db()`select software_id, check_name, succeeded_at, problem from scan_targets`,
+    db()`select software_id, check_name, succeeded_at, problem from scan_targets where check_name <> 'updates'`,
   ]);
   return software.map((s) => ({
     id: s.id, name: s.name, repo: s.github_repo, url: s.url,
@@ -161,7 +162,8 @@ export async function finishScan() {
   await safely("supabase", checkSupabase);
   const issues = await safely("issues", syncIssues);
   const alert = await safely("alert", sendAlert);
+  const updates = await safely("updates", sendUpdates);
   const summary = await safely("summary", sendSummary);
   await db()`delete from findings where fixed_at < now() - interval '180 days'`;
-  return { issues, alert, summary };
+  return { issues, alert, updates, summary };
 }

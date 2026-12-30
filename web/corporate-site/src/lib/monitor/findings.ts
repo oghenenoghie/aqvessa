@@ -9,6 +9,10 @@ export type Severity = (typeof SEVERITIES)[number];
 export type Finding = { fingerprint: string; severity: Severity; title: string; detail: string; location: string; fix: string };
 /** A check that failed carries a problem and no findings, so nothing is marked fixed on the strength of it. */
 export type CheckResult = { check: CheckName; findings: Finding[]; problem: string | null };
+export const CHANGES = ["major", "minor", "patch"] as const;
+export type Change = (typeof CHANGES)[number];
+export type PackageUpdate = { location: string; ecosystem: string; name: string; current: string; latest: string; change: Change };
+export type UpdateResult = { updates: PackageUpdate[]; problem: string | null };
 export type Target = { id: string; url: string | null; repo: string | null };
 
 export const worst = (list: readonly Severity[]): Severity => SEVERITIES.find((s) => list.includes(s)) ?? "low";
@@ -16,7 +20,7 @@ export const worst = (list: readonly Severity[]): Severity => SEVERITIES.find((s
 const line = (value: unknown, max: number) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max) : "");
 
 /** Reads what the scanner sent. Anything out of shape makes the whole report invalid. */
-export function readReport(body: any): { softwareId: string; results: CheckResult[] } | null {
+export function readReport(body: any): { softwareId: string; results: CheckResult[]; updates: UpdateResult | null } | null {
   if (!/^\d{1,18}$/.test(String(body?.softwareId)) || !Array.isArray(body.results) || body.results.length > CHECKS.length) return null;
   const results: CheckResult[] = [];
   for (const r of body.results) {
@@ -31,5 +35,14 @@ export function readReport(body: any): { softwareId: string; results: CheckResul
     }
     results.push({ check: r.check, problem, findings: [...findings.values()] });
   }
-  return { softwareId: String(body.softwareId), results };
+  if (!body.updates) return { softwareId: String(body.softwareId), results, updates: null };
+  const problem = body.updates.problem ? line(body.updates.problem, 200) : null;
+  const updates = new Map<string, PackageUpdate>();
+  if (!Array.isArray(body.updates.updates) || body.updates.updates.length > 2000) return null;
+  if (!problem) for (const u of body.updates.updates) {
+    const update = { location: line(u?.location, 300), ecosystem: line(u?.ecosystem, 30), name: line(u?.name, 200), current: line(u?.current, 60), latest: line(u?.latest, 60), change: u?.change };
+    if (!update.name || !update.current || !update.latest || !CHANGES.includes(update.change)) return null;
+    updates.set(`${update.location}:${update.ecosystem}:${update.name}`, update);
+  }
+  return { softwareId: String(body.softwareId), results, updates: { problem, updates: [...updates.values()] } };
 }

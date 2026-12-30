@@ -5,12 +5,12 @@
  * Nothing from a scanned repository is installed, built or run.
  */
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { glob, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { connect } from "node:tls";
-import type { CheckResult, Finding, Target } from "../../src/lib/monitor/findings.ts";
-import { codeFrom, looksLikeEnv, looksLikeGitHead, packagesFrom, secretsFrom, siteFrom } from "./normalise.ts";
+import type { CheckResult, Finding, Target, UpdateResult } from "../../src/lib/monitor/findings.ts";
+import { changeBetween, codeFrom, installedFrom, type Installed, looksLikeEnv, looksLikeGitHead, packagesFrom, secretsFrom, siteFrom } from "./normalise.ts";
 
 const HOSTS = ["www.aqvessa.org", "aqvessa.org"];
 const AGENT = { "User-Agent": "Aqvessa-Monitor/1.0 (+https://aqvessa.org)" };
@@ -39,7 +39,7 @@ export async function scanCode(root: string, out: string): Promise<CheckResult[]
   return [
     await attempt("packages", async () => {
       const file = join(out, "packages.json");
-      const code = await run("osv-scanner", ["scan", "source", "--recursive", "--format", "json", "--output-file", file, root]);
+      const code = await run("osv-scanner", ["scan", "source", "--recursive", "--all-packages", "--format", "json", "--output-file", file, root]);
       // 0 is clean, 1 is vulnerabilities found and 128 is no package files.
       if (code === 128) return "No lock file or list of packages was found";
       if (code !== 0 && code !== 1) return "The package scanner failed";
@@ -61,7 +61,47 @@ export async function scanCode(root: string, out: string): Promise<CheckResult[]
   ];
 }
 
-async function scanRepository(repo: string): Promise<CheckResult[]> {
+/** Asked once for each package in a run, however many systems use it. Null when the registry has no answer. */
+const newest = new Map<string, Promise<string | null>>();
+function latest({ ecosystem, name }: Installed): Promise<string | null> {
+  const key = `${ecosystem}:${name}`;
+  const [url, read] = {
+    npm: [`https://registry.npmjs.org/${name.replace("/", "%2f")}/latest`, (b: any) => b.version],
+    PyPI: [`https://pypi.org/pypi/${encodeURIComponent(name)}/json`, (b: any) => b.info?.version],
+    Pub: [`https://pub.dev/api/packages/${encodeURIComponent(name)}`, (b: any) => b.latest?.version],
+  }[ecosystem] as [string, (body: any) => unknown];
+  if (!newest.has(key)) newest.set(key, get(url).then(async (res) => (res.ok ? String(read(await res.json()) ?? "") || null : null)).catch(() => null));
+  return newest.get(key)!;
+}
+
+export async function findUpdates(root: string, out: string): Promise<UpdateResult> {
+  try {
+    const manifests: { path: string; text: string }[] = [];
+    for await (const path of glob("**/{package.json,pyproject.toml,requirements*.txt,pubspec.yaml}", { cwd: root, exclude: (p) => /(^|\/)(node_modules|\.git|\.claude)(\/|$)/.test(String(p)) })) manifests.push({ path, text: await readFile(join(root, path), "utf8") });
+    // Written by the packages check. It is missing when there was no lock file, and the version ranges are used instead.
+    const queue = installedFrom(manifests, await json(join(out, "packages.json")).catch(() => null), root);
+    const total = queue.length;
+    const updates: UpdateResult["updates"] = [];
+    let unanswered = 0;
+    await Promise.all(Array.from({ length: 10 }, async () => {
+      for (let item = queue.shift(); item; item = queue.shift()) {
+        const version = await latest(item);
+        if (!version) unanswered += 1;
+        const change = version && changeBetween(item.current, version);
+        if (change) updates.push({ ...item, latest: version, change });
+      }
+    }));
+    // A few private or renamed packages are normal. Many without an answer means that a registry is down.
+    if (total && unanswered > total / 2) return { updates: [], problem: "The package registries did not answer" };
+    return { updates, problem: null };
+  } catch {
+    return { updates: [], problem: "The check stopped before it finished" };
+  }
+}
+
+type Scanned = { results: CheckResult[]; updates: UpdateResult | null };
+
+async function scanRepository(repo: string): Promise<Scanned> {
   const work = await mkdtemp(join(tmpdir(), "scan-"));
   try {
     const root = join(work, "source");
@@ -70,9 +110,10 @@ async function scanRepository(repo: string): Promise<CheckResult[]> {
     const env: Record<string, string> = { GIT_TERMINAL_PROMPT: "0", GIT_LFS_SKIP_SMUDGE: "1", GIT_CONFIG_GLOBAL: "/dev/null" };
     if (token) Object.assign(env, { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader", GIT_CONFIG_VALUE_0: `Authorization: Basic ${Buffer.from(`x-access-token:${token}`).toString("base64")}` });
     if ((await run("git", ["clone", "--quiet", `https://github.com/${repo}.git`, root], { env, minutes: 10 })) !== 0) {
-      return (["packages", "secrets", "code"] as const).map((check) => ({ check, findings: [], problem: "The repository could not be read. Check its name and the scan key" }));
+      const problem = "The repository could not be read. Check its name and the scan key";
+      return { results: (["packages", "secrets", "code"] as const).map((check) => ({ check, findings: [], problem })), updates: { updates: [], problem } };
     }
-    return await scanCode(root, work);
+    return { results: await scanCode(root, work), updates: await findUpdates(root, work) };
   } finally {
     await rm(work, { recursive: true, force: true });
   }
@@ -144,10 +185,11 @@ async function main() {
   let sent = 0;
   let incomplete = 0;
   for (const t of targets) {
-    const results = [...(t.repo ? await scanRepository(t.repo) : []), ...(t.url ? [await scanSite(t.url)] : [])];
+    const code = t.repo ? await scanRepository(t.repo) : { results: [], updates: null };
+    const results = [...code.results, ...(t.url ? [await scanSite(t.url)] : [])];
     if (!results.length) continue;
     incomplete += results.filter((r) => r.problem).length;
-    await dashboard("POST", { softwareId: t.id, results }).then(() => (sent += 1), () => {});
+    await dashboard("POST", { softwareId: t.id, results, updates: code.updates }).then(() => (sent += 1), () => {});
   }
   await dashboard("PUT");
   console.log(`Scanned ${sent} of ${targets.length} systems. ${incomplete} checks could not finish.`);
@@ -159,7 +201,9 @@ async function selfTest() {
   const out = await mkdtemp(join(tmpdir(), "self-"));
   const results = [...(await scanCode(process.argv[3], out)), await scanSite(`https://${HOSTS[0]}/`)];
   for (const r of results) console.log(`${r.check}: ${r.problem ?? `${r.findings.length} findings`}`);
-  if (results.some((r) => r.problem)) process.exitCode = 1;
+  const { updates, problem } = await findUpdates(process.argv[3], out);
+  console.log(`updates: ${problem ?? `${updates.length} packages`}`);
+  if (problem || results.some((r) => r.problem)) process.exitCode = 1;
 }
 
 if (import.meta.main) {
