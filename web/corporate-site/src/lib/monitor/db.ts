@@ -23,3 +23,10 @@ export async function schemaReady(): Promise<boolean> {
     and to_regclass('download_settings') is not null as ready`;
   return row.ready;
 }
+
+/** Security was added later, so a database set up earlier may not have its tables yet. */
+export async function securityReady(): Promise<boolean> {
+  const [row] = await db()`select to_regclass('findings') is not null and to_regclass('scan_targets') is not null
+    and to_regclass('security_summaries') is not null as ready`;
+  return row.ready;
+}

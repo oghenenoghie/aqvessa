@@ -1,13 +1,13 @@
 import { CONTACT } from "@/lib/site";
 
-export type Mail = { subject: string; text: string; replyTo: string };
+export type Mail = { subject: string; text: string; replyTo: string; to?: string };
 
 /**
  * Delivers an enquiry to the company mailbox through the Resend HTTP API.
  * Environment: RESEND_API_KEY (required), ENQUIRY_FROM (a sender on a domain verified with Resend),
  * ENQUIRY_TO (defaults to the company email). Returns false when delivery fails or is not configured.
  */
-export async function sendEnquiryMail(mail: Mail): Promise<boolean> {
+export async function sendMail(mail: Mail): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     if (process.env.NODE_ENV !== "production") {
@@ -23,7 +23,7 @@ export async function sendEnquiryMail(mail: Mail): Promise<boolean> {
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: process.env.ENQUIRY_FROM ?? `Aqvessa website <enquiries@aqvessa.org>`,
-        to: [process.env.ENQUIRY_TO ?? CONTACT.email],
+        to: [mail.to ?? process.env.ENQUIRY_TO ?? CONTACT.email],
         reply_to: mail.replyTo,
         subject: mail.subject.replace(/[\r\n]+/g, " "),
         text: mail.text,

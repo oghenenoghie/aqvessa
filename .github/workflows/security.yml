@@ -1,0 +1,62 @@
+name: Security
+
+# Scans every tracked system once a day and sends the results to the dashboard.
+# This repository is public, and so are its logs: scan.ts prints counts only, never a name, an address or a finding.
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "web/corporate-site/scripts/security/**"
+      - "web/corporate-site/src/lib/monitor/findings.ts"
+      - ".github/workflows/security.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+
+jobs:
+  scan:
+    name: Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      # Lets GitHub sign a short-lived token for this run. The website checks the signature, so no dashboard key is stored.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+
+      # Go checks each module against its public checksum log, so a changed release is refused.
+      - name: Install the scanners
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          go install github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.8.1
+          pipx install semgrep==1.190.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Test the scanners on this repository
+        if: github.event_name == 'pull_request'
+        run: node web/corporate-site/scripts/security/scan.ts --self-test "$GITHUB_WORKSPACE"
+
+      - name: Scan every system
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          # Fine-grained, read-only access to repository contents. Needed for the private repositories.
+          SCAN_GITHUB_TOKEN: ${{ secrets.SCAN_GITHUB_TOKEN }}
+        run: node web/corporate-site/scripts/security/scan.ts

@@ -1,6 +1,6 @@
 import { generateKeyPair, SignJWT, type JWTVerifyGetKey } from "jose";
 import { beforeAll, describe, expect, it } from "vitest";
-import { AUDIENCE, fromMonitorWorkflow, REPOSITORY } from "@/lib/monitor/workflow-token";
+import { AUDIENCE, fromWorkflow, REPOSITORY } from "@/lib/monitor/workflow-token";
 
 type Pair = Awaited<ReturnType<typeof generateKeyPair>>;
 let github: Pair;
@@ -17,7 +17,13 @@ beforeAll(async () => {
 
 describe("the token that starts the checks", () => {
   it("accepts the monitor workflow on main", async () => {
-    expect(await fromMonitorWorkflow(await token(), keys)).toBe(true);
+    expect(await fromWorkflow("monitor.yml", await token(), keys)).toBe(true);
+  });
+  it("keeps the two workflows apart", async () => {
+    const security = await token({ workflow_ref: `${REPOSITORY}/.github/workflows/security.yml@refs/heads/main` });
+    expect(await fromWorkflow("security.yml", security, keys)).toBe(true);
+    expect(await fromWorkflow("monitor.yml", security, keys)).toBe(false);
+    expect(await fromWorkflow("security.yml", await token(), keys)).toBe(false);
   });
   it("refuses everything else", async () => {
     const refused = [
@@ -31,6 +37,6 @@ describe("the token that starts the checks", () => {
       "not-a-token",
       null,
     ];
-    for (const t of refused) expect(await fromMonitorWorkflow(t, keys)).toBe(false);
+    for (const t of refused) expect(await fromWorkflow("monitor.yml", t, keys)).toBe(false);
   });
 });

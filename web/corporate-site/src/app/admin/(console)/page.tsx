@@ -6,6 +6,8 @@ import { CheckStrip, Empty, HealthStatus, Section, Status, type Tone } from "@/c
 import { requireAdmin } from "@/lib/monitor/auth";
 import { KINDS, listDownloads, listSoftware, listSubscriptions, type Kind } from "@/lib/monitor/data";
 import { ago, daysUntilLimit, formatMoney, health, monthlyRecurring, NEON_FREE_CU_HOURS, uptime } from "@/lib/monitor/metrics";
+import { securityReady } from "@/lib/monitor/db";
+import { urgentCount } from "@/lib/monitor/security";
 import { FAILED_STATES, neonDatabases, railwayServices, sentryErrors, vercelProjects } from "@/lib/monitor/sources";
 
 const TITLES: Record<Kind, string> = { product: "Our products", client: "Client systems", school: "School systems", internal: "Internal and demos" };
@@ -14,8 +16,8 @@ type Alert = { tone: Tone; label: string; text: string; href: string };
 
 export default async function OverviewPage() {
   await requireAdmin();
-  const [software, subs, downloads, vercel, railway, neon, sentry] = await Promise.all([
-    listSoftware(), listSubscriptions(), listDownloads(), vercelProjects(), railwayServices(), neonDatabases(), sentryErrors(),
+  const [software, subs, downloads, vercel, railway, neon, sentry, urgent] = await Promise.all([
+    listSoftware(), listSubscriptions(), listDownloads(), vercelProjects(), railwayServices(), neonDatabases(), sentryErrors(), securityReady().then((ready) => (ready ? urgentCount() : 0)),
   ]);
   const active = software.filter((s) => s.active);
   const state = new Map(active.map((s) => [s.id, health(s.recent.at(-1))]));
@@ -26,6 +28,7 @@ export default async function OverviewPage() {
 
   const alerts: Alert[] = [];
   for (const s of checked) if (state.get(s.id) === "down") alerts.push({ tone: "bad", label: "Down", text: `${s.name}: ${s.recent.at(-1)?.problem}`, href: `/admin/software/${s.id}` });
+  if (urgent) alerts.push({ tone: "bad", label: "Security", text: `${urgent} critical or high ${urgent === 1 ? "problem" : "problems"} to fix`, href: "/admin/security" });
   if (neon.state === "ok") for (const d of neon.data.filter((n) => n.free)) {
     const days = daysUntilLimit(d.cuHours, d.since, d.until);
     if (days !== null) alerts.push({ tone: days < 1 ? "bad" : "warn", label: "Database", text: days === 0 ? `${d.name} has used its monthly allowance` : `${d.name} has used ${d.cuHours.toFixed(0)} of ${NEON_FREE_CU_HOURS} CU-hours. At this rate it stops in about ${Math.max(1, Math.floor(days))} days`, href: "/admin/infrastructure" });
