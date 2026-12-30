@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { enquirySubject, HONEYPOT, enquiryText, hasErrors, INITIAL_STATE, readValues, validateEnquiry, type EnquiryState } from "@/lib/enquiry";
-import { sendEnquiryMail } from "@/lib/mailer";
+import { sendMail } from "@/lib/mailer";
 import { rateLimited } from "@/lib/rate-limit";
 import { CONTACT } from "@/lib/site";
 
@@ -27,7 +27,7 @@ export async function submitEnquiry(_previous: EnquiryState, formData: FormData)
     };
   }
 
-  const sent = await sendEnquiryMail({ subject: enquirySubject(values), text: enquiryText(values), replyTo: values.email });
+  const sent = await sendMail({ subject: enquirySubject(values), text: enquiryText(values), replyTo: values.email });
   if (!sent) {
     return { status: "failed", values, errors: {}, message: `We could not send your enquiry. Nothing was lost on your side: try again, or email ${CONTACT.email}.` };
   }

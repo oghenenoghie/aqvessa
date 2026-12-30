@@ -116,4 +116,36 @@ create table if not exists invoice_lines (
   unit_minor bigint not null check (unit_minor >= 0),
   primary key (invoice_id, position)
 );
+create table if not exists scan_targets (
+  software_id bigint not null references software(id) on delete cascade,
+  check_name text not null check (check_name in ('packages','secrets','code','site','database')),
+  attempted_at timestamptz not null default now(),
+  succeeded_at timestamptz,
+  problem text,
+  primary key (software_id, check_name)
+);
+create table if not exists findings (
+  id bigint generated always as identity primary key,
+  software_id bigint not null references software(id) on delete cascade,
+  check_name text not null check (check_name in ('packages','secrets','code','site','database')),
+  fingerprint text not null,
+  severity text not null check (severity in ('critical','high','medium','low')),
+  title text not null,
+  detail text not null default '',
+  location text not null default '',
+  fix text not null default '',
+  first_seen timestamptz not null default now(),
+  last_seen timestamptz not null default now(),
+  fixed_at timestamptz,
+  dismissed_at timestamptz,
+  dismissed_reason text,
+  alerted_at timestamptz,
+  issue_number int,
+  issue_closed_at timestamptz,
+  unique (software_id, check_name, fingerprint)
+);
+create index if not exists findings_open on findings (severity) where fixed_at is null and dismissed_at is null;
+create table if not exists security_summaries (
+  sent_at timestamptz primary key default now()
+);
 `;

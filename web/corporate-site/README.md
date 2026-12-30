@@ -78,6 +78,7 @@ A private area at `/admin` for the owner: uptime, hosting, errors, customers, re
 | --- | --- |
 | Overview, Software | Requests to each address you add, every 30 minutes, kept for 90 days |
 | Hosting | Vercel, Railway, Neon and Sentry, read when the page opens and cached for five minutes |
+| Security | A daily scan by `.github/workflows/security.yml`. See Security below |
 | Customers | Entered by hand. No payment provider is connected |
 | Invoices | Made here from the owner's invoice template. Payments are marked by hand |
 | Downloads | Daily totals each product sends to `/api/monitor/usage`, downloads counted at `/download/<file>`, and GitHub release counts |
@@ -98,8 +99,29 @@ A private area at `/admin` for the owner: uptime, hosting, errors, customers, re
 | `MONITOR_NEON_KEY`, `MONITOR_NEON_ORG` | Database compute against the monthly allowance |
 | `MONITOR_SENTRY_TOKEN`, `MONITOR_SENTRY_ORG`, `MONITOR_SENTRY_URL` | Unresolved errors. The address is the region's, for example `https://de.sentry.io` |
 | `MONITOR_GITHUB_TOKEN` | Only for release counts in private repositories |
+| `MONITOR_ISSUES_TOKEN`, `MONITOR_ISSUES_REPO` | Security issues. The repository is `owner/name` and must be private: a public one is refused. The token needs Issues (write) on that repository only |
+| `MONITOR_ALERT_TO` | Where security mail goes. Defaults to `ENQUIRY_TO`. Sending also needs `RESEND_API_KEY` |
+| `MONITOR_SUPABASE_TOKEN` | Supabase's own security advice. A project is matched to the software that has the same name |
 
 The hosting keys can do more than read, so keep them in Vercel as sensitive variables and give each the narrowest scope and an expiry date. The dashboard only ever reads with them.
+
+### Security
+
+`/admin/security` lists what the daily scan finds. The workflow asks the dashboard what to scan, scans it, and sends the results back. Nothing from a scanned repository is installed, built or run.
+
+| Check | Tool | Reads |
+| --- | --- | --- |
+| Packages | osv-scanner | Lock files, against the OSV database of known vulnerabilities |
+| Secrets | gitleaks | The whole git history. The secret itself is never stored or sent |
+| Code | Semgrep | The latest code. Never ranked above medium and never alerted, because most hits are harmless |
+| Live site | `scripts/security/scan.ts` | Security headers, headers that name the software such as `X-Powered-By`, the redirect to https, the certificate's expiry, and whether `.env` or `.git` can be read |
+
+- A system is scanned when it is active under Software and has an address, a repository as `owner/name`, or both. Add a separate entry for a backend that has its own repository.
+- A finding closes when its check finishes and no longer finds it. A check that fails closes nothing, and shows under Coverage.
+- New critical and high findings are mailed once, after the scan. A summary goes out with the first scan of each week. Up to 20 issues are opened a day, worst first, and each closes with its finding.
+- **Never print a name, an address or a finding in the workflow.** Its logs are public.
+
+To turn it on: run the statements in `src/lib/monitor/schema.ts` once on the database, before deploying. Add a fine-grained GitHub token with read-only access to Contents as the Actions secret `SCAN_GITHUB_TOKEN`. Then start the Security workflow by hand for the first scan.
 
 ### Invoices
 
