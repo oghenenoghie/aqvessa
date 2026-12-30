@@ -1,4 +1,4 @@
-/** The shape shared by the scanner (scripts/security) and the dashboard. No imports, so Node can run it without a build. */
+/** The shape of a scan report. The Python scanner (security/scanner/contract.py) sends it; a test there keeps the two equal. */
 
 export const CHECKS = ["packages", "secrets", "code", "site", "database"] as const;
 export type CheckName = (typeof CHECKS)[number];
