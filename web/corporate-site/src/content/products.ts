@@ -46,6 +46,10 @@ export const PRODUCTS: readonly Product[] = [
       "Cloud and desktop delivery",
     ],
     status: [
+      {
+        term: "Availability",
+        value: "Early access. We set up each customer directly, and recommend running Plutus alongside current payroll until the figures agree",
+      },
       { term: "Desktop edition", value: "Completed. Installers for Windows, macOS and Linux are published, and updates install over the previous version" },
       { term: "Cloud edition", value: "Completed and deployed for testing. Access is by request, through the Plutus website" },
       {
